@@ -1,0 +1,7 @@
+.DS_Store
+.~*.lock
+*.bak
+*.pre_raise
+_tmp_*.json
+.claude/settings.local.json
+.claude/
