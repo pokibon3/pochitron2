@@ -88,15 +88,30 @@ def cw(d1,d2): return (ang(d1)-ang(d2))%(2*math.pi)
 T3=lambda d: np.array([d[0],d[1],0.0])
 cE=P3(E[0],ZU); cU=P3(U[0],ZU); cM=P3(M[0],ZL); cI=P3(I[0],ZL); cF=P3(F[0],ZL); cC=P3(C[0],ZL)
 rad=lambda c,p: P3(p,c[2])-c
-# Belt_Clip (on X carriage, rotated 180 deg, ridge at x=0): belt end sits in the
-# channel at x=3 (teeth toward +x block wall), wraps the clip's corner arc
-# (centre (9,27), R5.5 + TH/2) and leaves along y=21 toward E.
+# Belt_Clip (on X carriage, rotated 180 deg, ridge at x=0). Toothed locally:
+# in the clip channel the belt back lies on the centre wall (x=2.5) and its
+# teeth mesh the clip's zigzag (crest x=3 at y=27,29..35, root x=4 at y=26..34),
+# 0.1 clear; then it wraps the clip boss (centre (9,27), R5.5) teeth-side in
+# (R5.55..6.5) and leaves along y=21 toward E.
 CLIP_ARC_C = np.array([9.0, 27.0]); CLIP_R = 5.5 + TH/2
-pCh_end = np.array([CLIP_ARC_C[0]-CLIP_R, 34.0]); pCh_in = np.array([CLIP_ARC_C[0]-CLIP_R, CLIP_ARC_C[1]])
 pClip_out = np.array([CLIP_ARC_C[0], CLIP_ARC_C[1]-CLIP_R])   # (9,21) = A
-cClip = P3(CLIP_ARC_C, ZU)
-seg("Belt_Clip_channel",P3(pCh_end,ZU),[1,0,0],np.array([0,-1.0,0]),P3(pCh_in,ZU),[1,0,0],np.array([0,-1.0,0]))
-arc("Belt_Clip_wrap",cClip,Z,P3(pCh_in,ZU),np.array([0,-1.0,0]),math.pi/2)
+def clip_piece():
+    k[0]+=1; name=f"S{k[0]}"; cx,cy=CLIP_ARC_C
+    zb=ZU-W/2; Rb=CLIP_R+TH/2; Rf=5.55
+    a0=math.atan2(25.67-cy,3.67-cx)                      # boss meets zigzag
+    pf=[cx+Rf*math.cos(a0), cy+Rf*math.sin(a0)]
+    cmds.append({"command":"sketch.create","params":{"plane":{"origin":[0,0,zb],"x_dir":[1,0,0],"y_dir":[0,1,0]},"name":name}})
+    L=lambda pts: cmds.append({"command":"sketch.line","params":{"points":pts}})
+    zz=[[3.9 if y%2==0 else 2.9, float(y)] for y in range(26,35)]
+    L([[2.5,34.0],[2.5,cy]])
+    cmds.append({"command":"sketch.arc.center_point","params":{"center":[cx,cy],"start":[2.5,cy],"end":[cx,cy-Rb]}})
+    L([[cx,cy-Rb],[cx,cy-Rf]])
+    cmds.append({"command":"sketch.arc.center_point","params":{"center":[cx,cy],"start":pf,"end":[cx,cy-Rf]}})
+    L([pf]+zz+[[2.5,34.0]])
+    cmds.append({"command":"sketch.finish","params":{}})
+    cmds.append({"command":"solid.extrude","params":{"sketch":name,"distance":W,"operation":"new","name":"Belt_Clip_toothed","body_name":"Belt_Clip_toothed"}})
+    bodies.append("Belt_Clip_toothed")
+clip_piece()
 # clip -> E
 seg("Belt_A_E",P3(pClip_out,ZU),[0,1,0],T3(dAE),P3(pE_in,ZU),rad(cE,pE_in),T3(dAE))
 arc("Belt_E_wrap",cE,-Z,P3(pE_in,ZU),T3(dAE),cw(dAE,dEU))
@@ -108,6 +123,15 @@ seg("Belt_YEND_I",q_out,q_out-P,Tf(t_out),P3(pI_in,ZL),rad(cI,pI_in),T3(dYI))
 arc("Belt_I_wrap",cI,-Z,P3(pI_in,ZL),T3(dYI),cw(dYI,dIM))
 seg("Belt_I_M",P3(pI_out,ZL),rad(cI,pI_out),T3(dIM),P3(pM_in,ZL),rad(cM,pM_in),T3(dIM))
 arc("Belt_M_wrap",cM,Z,P3(pM_in,ZL),T3(dIM),ccw(dIM,dMF))
+# GT2 teeth only where the belt wraps the motor pulley: pulley grooves are
+# R0.555 circles on R3.36 at world angles 15+30k deg (both pulleys), so each
+# belt tooth is an R0.5 cylinder there, joined to the wrap band.
+aM0=ang(np.array(pM_in)-np.array(M[0])); aM1=aM0+ccw(dIM,dMF)
+for kk in range(-24,24):
+    at=math.radians(15+30*kk)
+    if aM0+math.radians(10) <= at <= aM1-math.radians(10):
+        c=[M[0][0]+3.36*math.cos(at), M[0][1]+3.36*math.sin(at), ZL-W/2]
+        cmds.append({"command":"solid.cylinder","params":{"radius":0.5,"height":W,"base":c,"operation":"join","targets":["Belt_M_wrap"],"name":f"M tooth {kk}"}})
 seg("Belt_M_F",P3(pM_out,ZL),rad(cM,pM_out),T3(dMF),P3(pF_in,ZL),rad(cF,pF_in),T3(dMF))
 arc("Belt_F_wrap",cF,Z,P3(pF_in,ZL),T3(dMF),ccw(dMF,dFC))
 seg("Belt_F_C",P3(pF_out,ZL),rad(cF,pF_out),T3(dFC),P3(pC_in,ZL),rad(cC,pC_in),T3(dFC))
