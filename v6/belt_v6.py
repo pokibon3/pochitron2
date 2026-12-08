@@ -124,14 +124,20 @@ arc("Belt_I_wrap",cI,-Z,P3(pI_in,ZL),T3(dYI),cw(dYI,dIM))
 seg("Belt_I_M",P3(pI_out,ZL),rad(cI,pI_out),T3(dIM),P3(pM_in,ZL),rad(cM,pM_in),T3(dIM))
 arc("Belt_M_wrap",cM,Z,P3(pM_in,ZL),T3(dIM),ccw(dIM,dMF))
 # GT2 teeth only where the belt wraps the motor pulley: pulley grooves are
-# R0.555 circles on R3.36 at world angles 15+30k deg (both pulleys), so each
-# belt tooth is an R0.5 cylinder there, joined to the wrap band.
+# R0.555 circles on R3.36 at world angles 15+30k deg (both pulleys). Each belt
+# tooth is a triangle (base half-width 0.45 at R3.7 inside the band, apex at
+# R2.9) that stays inside the groove (>=0.06 clear), joined to the wrap band.
 aM0=ang(np.array(pM_in)-np.array(M[0])); aM1=aM0+ccw(dIM,dMF)
 for kk in range(-24,24):
     at=math.radians(15+30*kk)
     if aM0+math.radians(10) <= at <= aM1-math.radians(10):
-        c=[M[0][0]+3.36*math.cos(at), M[0][1]+3.36*math.sin(at), ZL-W/2]
-        cmds.append({"command":"solid.cylinder","params":{"radius":0.5,"height":W,"base":c,"operation":"join","targets":["Belt_M_wrap"],"name":f"M tooth {kk}"}})
+        k[0]+=1; sn=f"S{k[0]}"
+        er=[math.cos(at),math.sin(at)]; et=[-er[1],er[0]]
+        P=lambda r,t: [M[0][0]+r*er[0]+t*et[0], M[0][1]+r*er[1]+t*et[1]]
+        cmds.append({"command":"sketch.create","params":{"plane":{"origin":[0,0,ZL-W/2],"x_dir":[1,0,0],"y_dir":[0,1,0]},"name":sn}})
+        cmds.append({"command":"sketch.line","params":{"points":[P(3.7,-0.45),P(3.7,0.45),P(2.9,0.0)],"closed":True}})
+        cmds.append({"command":"sketch.finish","params":{}})
+        cmds.append({"command":"solid.extrude","params":{"sketch":sn,"distance":W,"operation":"join","targets":["Belt_M_wrap"],"name":f"M tooth {kk}"}})
 seg("Belt_M_F",P3(pM_out,ZL),rad(cM,pM_out),T3(dMF),P3(pF_in,ZL),rad(cF,pF_in),T3(dMF))
 arc("Belt_F_wrap",cF,Z,P3(pF_in,ZL),T3(dMF),ccw(dMF,dFC))
 seg("Belt_F_C",P3(pF_out,ZL),rad(cF,pF_out),T3(dFC),P3(pC_in,ZL),rad(cC,pC_in),T3(dFC))
