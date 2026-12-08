@@ -88,8 +88,17 @@ def cw(d1,d2): return (ang(d1)-ang(d2))%(2*math.pi)
 T3=lambda d: np.array([d[0],d[1],0.0])
 cE=P3(E[0],ZU); cU=P3(U[0],ZU); cM=P3(M[0],ZL); cI=P3(I[0],ZL); cF=P3(F[0],ZL); cC=P3(C[0],ZL)
 rad=lambda c,p: P3(p,c[2])-c
-# anchor -> E
-seg("Belt_A_E",P3(A,ZU),[0,1,0],T3(dAE),P3(pE_in,ZU),rad(cE,pE_in),T3(dAE))
+# Belt_Clip (on X carriage, rotated 180 deg, ridge at x=0): belt end sits in the
+# channel at x=3 (teeth toward +x block wall), wraps the clip's corner arc
+# (centre (9,27), R5.5 + TH/2) and leaves along y=21 toward E.
+CLIP_ARC_C = np.array([9.0, 27.0]); CLIP_R = 5.5 + TH/2
+pCh_end = np.array([CLIP_ARC_C[0]-CLIP_R, 34.0]); pCh_in = np.array([CLIP_ARC_C[0]-CLIP_R, CLIP_ARC_C[1]])
+pClip_out = np.array([CLIP_ARC_C[0], CLIP_ARC_C[1]-CLIP_R])   # (9,21) = A
+cClip = P3(CLIP_ARC_C, ZU)
+seg("Belt_Clip_channel",P3(pCh_end,ZU),[1,0,0],np.array([0,-1.0,0]),P3(pCh_in,ZU),[1,0,0],np.array([0,-1.0,0]))
+arc("Belt_Clip_wrap",cClip,Z,P3(pCh_in,ZU),np.array([0,-1.0,0]),math.pi/2)
+# clip -> E
+seg("Belt_A_E",P3(pClip_out,ZU),[0,1,0],T3(dAE),P3(pE_in,ZU),rad(cE,pE_in),T3(dAE))
 arc("Belt_E_wrap",cE,-Z,P3(pE_in,ZU),T3(dAE),cw(dAE,dEU))
 seg("Belt_E_U",P3(pE_out,ZU),rad(cE,pE_out),T3(dEU),P3(pU_in,ZU),rad(cU,pU_in),T3(dEU))
 arc("Belt_U_wrap",cU,Z,P3(pU_in,ZU),T3(dEU),ccw(dEU,dUY))
