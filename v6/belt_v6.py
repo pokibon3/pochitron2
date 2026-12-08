@@ -43,7 +43,7 @@ def tangent(c1,r1,s1,c2,r2,s2):
 # planar pulleys (right half)
 RE = RS
 E=((50,15.5),RE,1,ZU); U=((10,0.5),RS,1,ZU)
-I=((26,-12),RS,-1,ZL); M=((36,-36),RG,1,ZL); F=((21,50),RS,1,ZL); C=((10,0.5),RS,-1,ZL)
+I=((26,-12),RS,-1,ZL); M=((36,-36),RG,1,ZL); F=((21.38,50),RS,1,ZL); C=((10,0.5),RS,-1,ZL)   # F x+0.38 so F->C (tooth side on F, back on C) stays parallel to the Y rail
 # tilted Y_END right
 a=unit([0.5,0,math.sqrt(3)/2]); O=np.array([7.013322,-48,20.562975-0.0721687836+0.8620795]); P=O+4.5*a
 u=unit([math.sqrt(3)/2,0,-0.5]); v=np.array([0,1.0,0])
