@@ -88,22 +88,21 @@ def cw(d1,d2): return (ang(d1)-ang(d2))%(2*math.pi)
 T3=lambda d: np.array([d[0],d[1],0.0])
 cE=P3(E[0],ZU); cU=P3(U[0],ZU); cM=P3(M[0],ZL); cI=P3(I[0],ZL); cF=P3(F[0],ZL); cC=P3(C[0],ZL)
 rad=lambda c,p: P3(p,c[2])-c
-# Belt_Clip (on X carriage, rotated 180 deg, ridge at x=0). Inside the clip the
-# belt is modelled with real GT2 dimensions (backing 0.63, tooth R0.555 centred
-# 0.195 below the backing face -> 0.75 tall, total 1.38; pitch 2 on the pitch
-# line 0.254 inside the backing face) so the real fit can be checked:
-# back on the centre wall (x=2.4) from the clip mouth (y=35), teeth in the
-# zigzag valleys (y=26..34), then around the clip boss (centre (9,27)) with the
-# tooth tips on it, teeth continuing at 2 mm pitch until the clip exit (x=9).
-CLIP_ARC_C = np.array([9.0, 27.0]); CLIP_R = 5.5 + TH/2
-pClip_out = np.array([CLIP_ARC_C[0], CLIP_ARC_C[1]-CLIP_R])   # (9,21) = A
-GT_BK, GT_TR, GT_TC, GT_PLD = 0.63, 0.555, 0.63+0.195, 0.254
+# Belt_Clip (on X carriage, rotated 180 deg, ridge at x=0; placed y+0.4 so the
+# real belt leaves it parallel to the X rail). Inside the clip the belt is
+# modelled with real GT2 size (backing 0.63, tooth 0.75 tall, total 1.38,
+# pitch 2 on the pitch line 0.254 inside the backing face), teeth drawn as
+# triangles (base 1.0, apex 0.75 out): back on the centre wall (x=2.42) from the
+# clip mouth, teeth in the zigzag valleys, then around the clip boss with the
+# tooth tips 0.02 off it, toothed until the clip exit (x=9), where the back is
+# at y=20.5 like Belt_A_E.
+CLIP_Y = 0.4                                   # Belt_Clip shift in +y
+CLIP_ARC_C = np.array([9.0, 27.0 + CLIP_Y]); CLIP_R = 5.5 + TH/2
+pClip_out = np.array([9.0, 21.0])              # A: Belt_A_E start
+GT_BK, GT_TH, GT_HW, GT_PLD = 0.63, 0.75, 0.5, 0.254
 def clip_piece():
-    # back on the centre wall (x=2.4) down to where an arc about the boss centre
-    # with the tooth tips on the boss (back radius 5.5+1.38) meets that wall,
-    # then wrapped around the boss with the tips touching it.
-    cx,cy=CLIP_ARC_C; zb=ZU-W/2; xb=2.42; yt=35.0   # 0.02 off the wall: exact contact breaks the boolean
-    GT_T=GT_BK+0.75; Rb=5.5+GT_T; Ri=Rb-GT_BK
+    cx,cy=CLIP_ARC_C; zb=ZU-W/2; xb=2.42; yt=cy+8.0
+    Rb=5.5+0.02+GT_BK+GT_TH; Ri=Rb-GT_BK
     yb=cy-math.sqrt(Rb**2-(cx-xb)**2); yi=cy-math.sqrt(Ri**2-(cx-xb-GT_BK)**2)
     k[0]+=1; name=f"S{k[0]}"
     cmds.append({"command":"sketch.create","params":{"plane":{"origin":[0,0,zb],"x_dir":[1,0,0],"y_dir":[0,1,0]},"name":name}})
@@ -116,17 +115,23 @@ def clip_piece():
     cmds.append({"command":"solid.extrude","params":{"sketch":name,"distance":W,"operation":"new","name":"Belt_Clip_GT2","body_name":"Belt_Clip_GT2"}})
     k[0]+=1; tn=f"S{k[0]}"
     cmds.append({"command":"sketch.create","params":{"plane":{"origin":[0,0,zb],"x_dir":[1,0,0],"y_dir":[0,1,0]},"name":tn}})
-    cen=[[xb+GT_TC,float(y)] for y in (26,28,30,32,34)]
-    Rp=Rb-(GT_BK-GT_PLD); Rt=Rb-GT_TC; a1=math.atan2(yb-cy,xb-cx)%(2*math.pi)
-    sarc=2-(26-yb)
+    hw=GT_HW*(1+0.1/GT_TH)                     # base sunk 0.1 into the backing
+    tris=[]; xf=xb+GT_BK
+    roots=[cy-1+2*j for j in range(5)]         # zigzag valleys
+    for y in roots:
+        tris.append([[xf-0.1,y-hw],[xf-0.1,y+hw],[xf+GT_TH,y]])
+    Rp=Rb-(GT_BK-GT_PLD); a1=math.atan2(yb-cy,xb-cx)%(2*math.pi)
+    sarc=2-(roots[0]-yb)
     while a1+sarc/Rp < 1.5*math.pi:
-        th=a1+sarc/Rp; cen.append([cx+Rt*math.cos(th), cy+Rt*math.sin(th)]); sarc+=2
-    for c in cen:
-        cmds.append({"command":"sketch.circle.center","params":{"center":c,"radius":GT_TR}})
+        th=a1+sarc/Rp; er=[math.cos(th),math.sin(th)]; et=[-er[1],er[0]]
+        P=lambda r,t: [cx+r*er[0]+t*et[0], cy+r*er[1]+t*et[1]]
+        tris.append([P(Ri+0.1,-hw),P(Ri+0.1,hw),P(Ri-GT_TH,0.0)]); sarc+=2
+    for t in tris:
+        cmds.append({"command":"sketch.line","params":{"points":t,"closed":True}})
     cmds.append({"command":"sketch.finish","params":{}})
     cmds.append({"command":"solid.extrude","params":{"sketch":tn,"distance":W,"operation":"join","targets":["Belt_Clip_GT2"],"name":"Belt_Clip_GT2 teeth"}})
     bodies.append("Belt_Clip_GT2")
-    print("yb",round(yb,3),"yi",round(yi,3),"a1",round(math.degrees(a1),2),"exit back y",round(cy-Rb,3),"teeth",[[round(v,3) for v in c] for c in cen])
+    print("yb",round(yb,3),"exit back y",round(cy-Rb,3),"teeth",len(tris))
 clip_piece()
 # clip -> E
 seg("Belt_A_E",P3(pClip_out,ZU),[0,1,0],T3(dAE),P3(pE_in,ZU),rad(cE,pE_in),T3(dAE))
