@@ -163,6 +163,25 @@
   - プーリー下面と SPACER の段の間 0.5mm
   - キャリッジ下段のアイドラー（±10）は MGN12C 上面が基準なので 0.5mm ずれたまま（ベルトは下フランジに接する）
 
+- 印刷部品の STL（`v7/stl/`、2026-12-10 時点でそろえた。同じ部品が複数でも STL は 1 つ）
+
+  | STL | 個数 |
+  |---|---|
+  | BODY_TOP4 / BODY_MID5 / BODY_BTM5 | 各 1 |
+  | pochitron_card_holder_TOP / _BTM | 各 1 |
+  | Head_Stand / Head_Arm | 各 1 |
+  | holder_pen1_r4 / holder_pen2 / holder_pen2_2（Pen_Head の印刷部品） | 各 1 |
+  | Belt_Clip / Belt_Clip_TOP | 各 1 |
+  | MOTOR_MOUNT_D | 2 |
+  | Y_END2_mod | 1 |
+  | Stopper | 1 |
+  | SPACER（12.5mm） | 4 |
+  | Pulley_6mm | 12（X-end 2 を含む） |
+  | Rail_Stopper_MGN9 | 2 |
+
+- AtomS3：LCD 面（16×16、黒）と顔の表示を `parts_sc/AtomS3.sc` に追加し、v7 ではこのファイルにリンクした
+- ペンホルダーの印刷部品（holder pen1 r4、holder pen2 ×2）の色を他の印刷部品と同じ「鋼 - サテン」#a0a0a0 にした
+
 ## 6. 注意事項（追記欄）
 
 ### 2026-12-08 ねじ穴の確認結果
