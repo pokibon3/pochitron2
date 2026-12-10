@@ -95,6 +95,14 @@
 - Head_Arm（元の step のまま流用）
   - 後端を八角形の背面 y −65 にそろえる（元の step と同じ、スタンド上面の奥行き 20 の中央に M3）
   - 下面 z 61.6、M3 2 本は (±10, −55)
+- Pen_Head（`parts_sc/Pen_Head.sc`）：`parts/Fraxinus0pen_whl.step` の Pen-head 01 を流用（中間 STEP は `parts/step_src/Pen_Head_Fraxinus.step`）
+  - 使う部品：holder pen1 r4、holder pen2（head-wire_1）、ソレノイド ZHO-0420S-05A4、MGN7C＋R40 レール、spring、4C_Pen、ねじ・ナット類
+  - 外した部品：holder mgn9c（MGN9C キャリッジ用）、holder mgn9c 2（STEP の部品名は holder head-wire）、およびそれらを止める BCB3-8 ×4・BCB3-10 ×2・ナット ×2
+    - Head_Arm の前面（y −6）は holder mgn9c 2 の前面と同じ M3 タップ 4 個（x ±13、z 77.6 / 103.6、26×26）を持ち、この 2 部品の代わりになる
+  - holder pen1 r4 を BCB3-10 ×4 で Head_Arm 前面に直接止める。外形 z 61.6〜107.6・幅 32 がアームと一致
+  - 向きは Fraxinus から Z 軸まわりに 180°（ペンが +Y 側）。部品ファイルはアセンブリと同じ座標で保存し、Head_Arm と剛体グループで結合
+  - ペン中心 (x −6, y 12)、ペン先 z 57.6。描画面（Draw_Area_Top z 55.0）まで 2.6mm（Fraxinus 原型ではベース面まで 1.4mm）
+  - 干渉なし（アーム前面とねじのタップ以外の接触なし、1mm 以内に他部品なし）
 - Head_Stand（`parts_sc/Head_Stand.sc`、新規）
   - 八角形の外形内に収める。Y_END との干渉をチェックする
   - 柱は真っ直ぐ：y −65〜−55、x ±15。上部は元の step と同じく奥行き 20（y −65〜−45）、前側は 45° の斜面で柱につなぐ。背面の角は C5
