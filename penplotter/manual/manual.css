@@ -1,0 +1,78 @@
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #888; padding: 0.3em 0.6em; vertical-align: top; }
+thead th { background: #e8edf3; border-bottom: 2px solid #555; }
+tbody tr:nth-child(even) { background: #f6f8fa; }
+img { max-width: 100%; }
+@page { size: A4; margin: 15mm; }
+@media print {
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  img, pre { break-inside: avoid; }
+  tr { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+body { font-family: "Hiragino Sans", sans-serif; line-height: 1.6; margin: 0 auto; max-width: 52em; padding: 1em; }
+pre, code { white-space: pre-wrap; word-break: break-all; }
+pre { background: #f4f4f4; padding: 0.6em; font-size: 0.85em; }
+table { max-width: 100%; }
+td, th { word-break: break-word; }
+figure { margin: 1em 0; text-align: center; }
+figcaption { font-size: 0.9em; color: #555; }
+img { max-width: 100%; }
+nav.toc { margin: 1.5em 0; }
+nav.toc .toc-title { font-size: 1.4em; font-weight: 700; border-bottom: 2px solid #555; margin-bottom: 0.4em; }
+nav.toc ul { list-style: none; padding: 0; margin: 0; }
+nav.toc li a { display: flex; color: #222; text-decoration: none; padding: 0.15em 0; }
+nav.toc li a .t { flex: none; }
+nav.toc li a::after { content: ""; flex: 1; border-bottom: 1px dotted #999; margin: 0 0.4em 0.35em; order: 1; }
+nav.toc li a .p { order: 2; min-width: 2em; text-align: right; }
+/* page layout for the PDF */
+@page {
+  size: A4; margin: 15mm 15mm 18mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color: #666; font-family: "Hiragino Sans", sans-serif; }
+}
+@page :first { @bottom-center { content: none; } }
+@media print {
+  h2 { break-before: page; break-after: avoid; }
+  p:has(> strong:only-child) { break-after: avoid; }
+  figure { break-inside: avoid; }
+  figure img { max-height: 85mm; width: auto; }
+  table { width: 100%; font-size: 9pt; }
+  figure { margin: 0.6em 0; }
+  img[aria-label="全体配線図"], img[aria-label^="ソレノイドドライバ"], img[aria-label^="各部の名前"] { max-height: 170mm; width: 100%; height: auto; }
+  table { break-inside: auto; }
+  thead { display: table-header-group; }
+}
+/* cover */
+section.cover { background: #2E3440; color: #ECEFF4; text-align: center; padding: 2.5em 1.5em; border-radius: 6px; }
+.cover-kicker { letter-spacing: 0.35em; font-size: 0.9em; color: #88C0D0; font-weight: 600; }
+.cover-kicker::before, .cover-kicker::after { content: ""; display: inline-block; width: 3em; height: 1px; background: #88C0D0; vertical-align: middle; margin: 0 1em; }
+h1.cover-title { font-size: 4.2em; font-weight: 800; margin: 0.15em 0 0; letter-spacing: 0.02em; color: #fff; border: none; }
+.cover-sub { font-size: 1.6em; font-weight: 600; letter-spacing: 0.3em; color: #D8DEE9; margin-top: 0.2em; }
+.cover-img { display: block; margin: 1.2em auto; width: 72%; max-width: 30em; }
+.cover-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5em; margin: 0.5em 0 1.5em; }
+.cover-specs span { border: 1px solid #4C566A; border-radius: 999px; padding: 0.2em 0.9em; font-size: 0.85em; color: #D8DEE9; }
+.cover-meta { font-size: 0.9em; color: #A3ABB9; border-top: 1px solid #4C566A; padding-top: 0.8em; display: inline-block; min-width: 50%; }
+@page :first { margin: 0; }
+@media print {
+  section.cover { width: 210mm; height: 297mm; box-sizing: border-box; padding: 28mm 18mm 20mm; border-radius: 0;
+                  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+                  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1.cover-title { font-size: 64pt; }
+  .cover-img { width: 150mm; max-width: none; margin: 0 auto; }
+  .cover-specs { margin: 0; }
+}
+@media print {
+  body { max-width: none; margin: 0; padding: 0; }
+  section.cover { height: 296mm; overflow: hidden; }
+}
+/* light cover (overrides the dark one above) */
+section.cover { background: #fff; color: #2E3440; position: relative; }
+section.cover::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10mm; background: linear-gradient(90deg, #5E81AC, #88C0D0); }
+.cover-kicker { color: #5E81AC; }
+.cover-kicker::before, .cover-kicker::after { background: #5E81AC; }
+h1.cover-title { color: #2E3440; }
+.cover-sub { color: #4C566A; }
+.cover-img { background: radial-gradient(ellipse 60% 55% at 50% 58%, #E5E9F0 0%, #F2F4F8 60%, rgba(255,255,255,0) 72%); }
+.cover-specs span { border-color: #C9D1DD; color: #4C566A; background: #F5F7FA; }
+.cover-meta { color: #6B7385; border-top-color: #C9D1DD; }
+@media print { h3 { break-after: avoid; } }

@@ -100,7 +100,7 @@
 - ペンのソレノイドドライバ（回路図：`doc/solenoid_driver.png`）
   - SKR Pico の LASER 端子（J1、XH 3P。GPIO20 の Laser_PWM）でソレノイドを駆動する
   - 12V を DC-DC モジュールで 4V に下げ、AO3400（N-ch MOSFET）でローサイドスイッチする。ゲートは R1 1kΩ で受け、R2 10kΩ でプルダウンする
-  - ソレノイドは J2（PH 2P、1 番が +）につなぐ。D1 SS14 で逆起電力を逃がす（カソードを +4V 側に）
+  - ソレノイドは J2（PH 2P、1 番が +）につなぐ。D1 SS34 で逆起電力を逃がす（カソードを +4V 側に）
 
   ![ソレノイドドライバ回路図](../doc/solenoid_driver.png)
 
