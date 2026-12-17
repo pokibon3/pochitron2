@@ -200,7 +200,7 @@
   | BODY_TOP4 / BODY_MID5 / BODY_BTM5 | 各 1 |
   | pochitron_card_holder_TOP / _BTM | 各 1 |
   | Head_Stand / Head_Arm | 各 1 |
-  | holder_pen1_r4 / holder_pen2 / holder_pen2_2（Pen_Head の印刷部品） | 各 1 |
+  | holder_pen1_r4 / holder_pen / holder_pen_cap（Pen_Head の印刷部品） | 各 1 |
   | Belt_Clip / Belt_Clip_TOP | 各 1 |
   | MOTOR_MOUNT_D | 2 |
   | Y_END2_mod | 1 |
