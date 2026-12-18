@@ -34,6 +34,16 @@ Positronベースのペンプロッタです。
 
 CAD データは SolidCraft の `.sc` 形式です。印刷する部品の STL/3MF は `penplotter/stl/` にあり、同じ部品を複数使う場合もファイルは 1 つです。
 
+## ライセンス
+
+| 対象 | ライセンス |
+| --- | --- |
+| 設計データ（CAD、STL/3MF、図、マニュアルなど） | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja)（非営利なら改変・再配布可、クレジット表記と同じライセンスでの公開が条件） |
+| [klipper/](klipper/) | [GPL-3.0](klipper/LICENSE) |
+| `parts/` の他者の部品データ（SKR Pico、AtomS3 など） | それぞれの作者の元のライセンス |
+
+機構は 3D プリンター Positron（CC BY-SA 4.0）を参考にしていますが、CAD データはすべて作者が新たに作成したもので、Positron のデータは含みません。詳しくは [LICENSE](LICENSE) を参照してください。
+
 ## 作者
 
 Kimiwo@pokibon

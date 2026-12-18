@@ -1,0 +1,25 @@
+pochitron2
+Copyright (c) Kimiwo@pokibon
+
+Unless otherwise noted, the design files in this repository (CAD data,
+STL/3MF, drawings, images, the assembly manual and other documentation)
+are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International License (CC BY-NC-SA 4.0).
+
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Full legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+You are free to share and adapt this material for non-commercial purposes,
+as long as you give appropriate credit and distribute your contributions
+under the same license.
+
+Exceptions:
+
+- klipper/ : GNU General Public License v3.0 (see klipper/LICENSE).
+- Third-party models in parts/ (for example the BIGTREETECH SKR Pico,
+  M5Stack AtomS3 models) remain under the licenses
+  of their original authors and are not covered by CC BY-NC-SA 4.0.
+
+pochitron2 is inspired by the Positron 3D printer (CC BY-SA 4.0). All CAD
+models in this repository were created from scratch by the author; no
+Positron CAD data is included.
