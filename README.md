@@ -20,7 +20,7 @@ Positronベースのペンプロッタです。
 | リポジトリ | 内容 |
 | --- | --- |
 | [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper) | 本体のファームウェア。Klipper のホストを ESP32 に移植したもの（Moonraker/Mainsail 対応） |
-| [ESP32KlipperRemocom](https://github.com/pokibon3/ESP32KlipperRemocom) | ESP32Klipper のリモコン。WiFi で本体につなぎ、タッチ画面（CYD など）や M5StickS3 で操作する。CYD のケースの設計データもここにある |
+| [ESP32KlipperRemocom](https://github.com/pokibon3/ESP32KlipperRemocom) | ESP32Klipper 用のリモコン。WiFi で本体に接続し、CYD などのタッチパネル付きボードや M5StickS3 から操作する。CYD 用ケースの設計データも収録 |
 
 ## 組立マニュアル
 
