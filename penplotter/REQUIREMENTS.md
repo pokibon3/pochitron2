@@ -113,7 +113,7 @@
 - Head_Arm（元の step のまま流用）
   - 後端を八角形の背面 y −65 にそろえる（元の step と同じ、スタンド上面の奥行き 20 の中央に M3）
   - 下面 z 61.6、M3 2 本は (±10, −55)
-- Pen_Head（`parts_sc/Pen_Head.sc`）：`parts/Fraxinus0pen_whl.step` の Pen-head 01 を流用（中間 STEP は `parts/step_src/Pen_Head_Fraxinus.step`）
+- Pen_Head（`parts_sc/Pen_Head.sc`）：作者の旧作ペンプロッター Fraxinus（[PenPlotter](https://github.com/pokibon3/PenPlotter)）のペンヘッド Pen-head 01 を流用。データは `parts/Fraxinus0pen_whl.step`（中間 STEP は `parts/step_src/Pen_Head_Fraxinus.step`）
   - 使う部品：holder pen1 r4、holder pen2（head-wire_1）、ソレノイド ZHO-0420S-05A4、MGN7C＋R40 レール、spring、4C_Pen、ねじ・ナット類
   - 外した部品：holder mgn9c（MGN9C キャリッジ用）、holder mgn9c 2（STEP の部品名は holder head-wire）、およびそれらを止める BCB3-8 ×4・BCB3-10 ×2・ナット ×2
     - Head_Arm の前面（y −6）は holder mgn9c 2 の前面と同じ M3 タップ 4 個（x ±13、z 77.6 / 103.6、26×26）を持ち、この 2 部品の代わりになる
