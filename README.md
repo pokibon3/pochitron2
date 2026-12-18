@@ -10,7 +10,7 @@ Positronベースのペンプロッタです。
 - **ベース**：130mm 角の八角形、3 層構造（BASE_BOTTOM / BASE_BODY / BASE_TOP）
 - **XY 機構**：Y 軸 MGN12 100mm、X 軸 MGN9 120mm。ベルト 1 本と 2 モーターで動かす
 - **ペンヘッド**：リニアガイド LWL7B とソレノイドでペンを上げ下げ
-- **制御**：AtomS3R ＋ BTT SKR Pico、ファームウェアは ESP32Klipper
+- **制御**：AtomS3R ＋ BTT SKR Pico、ファームウェアは [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper)（Klipper のホストを ESP32 に移植したもの）
 - **電源**：USB PD（デコイ基板）
 
 ## 組立マニュアル
@@ -24,7 +24,7 @@ Positronベースのペンプロッタです。
 | フォルダ | 内容 |
 | --- | --- |
 | [penplotter/](penplotter/) | 現行版（ペンプロッター専用）。組立図 `pochitron2_v7.sc`、部品 `parts_sc/`、印刷用 `stl/`、図 `img/`、マニュアル `manual/`、要求仕様 `REQUIREMENTS.md` |
-| [3dp/](3dp/) | 3D プリンター版（Z 軸あり、v6） |
+| [3dp/](3dp/) | 3D プリンター版（Z 軸あり、v6）。**開発中** |
 | [klipper/](klipper/) | Klipper の設定 `printer.cfg` とサンプル G-code |
 | [parts/](parts/) | 元になった STEP などの部品データ |
 | [doc/](doc/) | 参考資料（SKR Pico のマニュアル、ソレノイドドライバの回路図など） |
