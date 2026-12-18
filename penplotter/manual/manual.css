@@ -58,7 +58,7 @@ h1.cover-title { font-size: 4.2em; font-weight: 800; margin: 0.15em 0 0; letter-
                   display: flex; flex-direction: column; justify-content: space-between; align-items: center;
                   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   h1.cover-title { font-size: 64pt; }
-  .cover-img { width: 150mm; max-width: none; margin: 0 auto; }
+  .cover-img { width: auto; height: 165mm; max-width: none; margin: 0 auto; }
   .cover-specs { margin: 0; }
 }
 @media print {
