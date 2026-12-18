@@ -15,6 +15,13 @@ Positronベースのペンプロッタです。
 - **制御**：AtomS3R ＋ BTT SKR Pico、ファームウェアは [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper)（Klipper のホストを ESP32 に移植したもの）
 - **電源**：USB PD（デコイ基板）
 
+## 関連リポジトリ
+
+| リポジトリ | 内容 |
+| --- | --- |
+| [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper) | 本体のファームウェア。Klipper のホストを ESP32 に移植したもの（Moonraker/Mainsail 対応） |
+| [ESP32KlipperRemocom](https://github.com/pokibon3/ESP32KlipperRemocom) | ESP32Klipper のリモコン。WiFi で本体につなぎ、タッチ画面（CYD など）や M5StickS3 で操作する。CYD のケースの設計データもここにある |
+
 ## 組立マニュアル
 
 [penplotter/manual/pochitron2_assembly_manual.pdf](penplotter/manual/pochitron2_assembly_manual.pdf)
