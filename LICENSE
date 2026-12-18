@@ -16,6 +16,14 @@ under the same license.
 Exceptions:
 
 - klipper/ : GNU General Public License v3.0 (see klipper/LICENSE).
+- tools/card/ scripts (*.py, *.c): GNU General Public License v3.0
+  (they come from ESP32Klipper, GPLv3; see klipper/LICENSE for the text).
+- tools/card/kvg/ : KanjiVG, Copyright (C) 2009-2011 Ulrich Apel,
+  CC BY-SA 3.0 (http://kanjivg.tagaini.net).
+- tools/card/hershey/ : Hershey Sans, SIL Open Font License 1.1
+  (tools/card/hershey/OFL.txt).
+- gcodes/ files made from third-party models or pictures (for example
+  3DBenchy.gcode) remain under the licenses of their original works.
 - Third-party models in parts/ (for example the BIGTREETECH SKR Pico,
   M5Stack AtomS3 models) remain under the licenses
   of their original authors and are not covered by CC BY-NC-SA 4.0.

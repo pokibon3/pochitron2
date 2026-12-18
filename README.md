@@ -34,7 +34,9 @@ Positronベースのペンプロッタです。
 | --- | --- |
 | [penplotter/](penplotter/) | 現行版（ペンプロッター専用）。組立図 `pochitron2_v7.sc`、部品 `parts_sc/`、印刷用 `stl/`、図 `img/`、マニュアル `manual/`、要求仕様 `REQUIREMENTS.md` |
 | [3dp/](3dp/) | 3D プリンター版（Z 軸あり、v6）。**開発中** |
-| [klipper/](klipper/) | Klipper の設定 `printer.cfg` とサンプル G-code |
+| [klipper/](klipper/) | Klipper の設定 `printer.cfg`（Raspberry Pi の Klipper で動かしていたころのもの） |
+| [gcodes/](gcodes/) | pochitron2 用の G-code（名刺、クリスマスカード、3DBenchy、ベルト、組立図、テスト用 `test/`）。描ける範囲 X 0.7〜78.7、Y 3〜53.35 mm に合わせてある |
+| [tools/card/](tools/card/) | 名刺やカードの G-code を作るスクリプト（`mkpochi.py`：pochitron2 の名刺、`mkcard.py`：秋葉原ロボット部の名刺、`mkxmas.py`：クリスマスカード、`gcode_preview.py`：SVG で確認） |
 | [parts/](parts/) | 元になった STEP などの部品データ |
 | [doc/](doc/) | 参考資料（SKR Pico のマニュアル、ソレノイドドライバの回路図など） |
 | [archive/](archive/) | 旧版 v2〜v5 |
@@ -46,7 +48,9 @@ CAD データは SolidCraft の `.sc` 形式です。印刷する部品の STL/3
 | 対象 | ライセンス |
 | --- | --- |
 | 設計データ（CAD、STL/3MF、図、マニュアルなど） | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja)（非営利なら改変・再配布可、クレジット表記と同じライセンスでの公開が条件） |
-| [klipper/](klipper/) | [GPL-3.0](klipper/LICENSE) |
+| [klipper/](klipper/)、[tools/card/](tools/card/) のスクリプト | [GPL-3.0](klipper/LICENSE) |
+| `tools/card/kvg/`（KanjiVG の字形）、`tools/card/hershey/`（Hershey フォント） | [CC BY-SA 3.0](http://kanjivg.tagaini.net)、[SIL OFL 1.1](tools/card/hershey/OFL.txt) |
+| `gcodes/` のうち他者のモデルや画像から作ったもの（3DBenchy など） | それぞれの元のライセンス |
 | `parts/` の他者の部品データ（SKR Pico、AtomS3 など） | それぞれの作者の元のライセンス |
 
 機構は 3D プリンター Positron（CC BY-SA 4.0）を参考にしていますが、CAD データはすべて作者が新たに作成したもので、Positron のデータは含みません。詳しくは [LICENSE](LICENSE) を参照してください。
