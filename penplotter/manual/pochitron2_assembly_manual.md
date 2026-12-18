@@ -457,7 +457,8 @@ ESP-IDF v5.4.2 と Klipper 本家のソース（`third_party/klipper`）、Mains
 
 ```sh
 . ~/esp/esp-idf-v5.4.2/export.sh
-python3 tools/make_plotter_fs.py --config config/atoms3r_printer.cfg --gcode <card_opt.gcode>
+python3 tools/make_plotter_fs.py --config config/atoms3r_printer.cfg \
+    --gcode <pochitron2>/gcodes/card_opt.gcode --gcode <pochitron2>/gcodes/card_opt_mama.gcode
 cd apps/plotter
 idf.py -B ../../build/plotter_atoms3r -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.atoms3r" set-target esp32s3
 idf.py -B ../../build/plotter_atoms3r menuconfig  # WiFi、キーで印刷するファイル
@@ -466,7 +467,7 @@ PLOTTER_FLASH_FS=1 idf.py -B ../../build/plotter_atoms3r -p /dev/cu.usbmodemXXXX
 
 - `PLOTTER_FLASH_FS=1` を付けると、ファームと一緒に内蔵ストレージ（Mainsail、printer.cfg、G-code）も書き込みます。2 回目からは `app-flash` でファームだけ書き込めます。
 - WiFi は後からスマホで設定できます（つながらないと画面に設定用の QR コードが出ます）。
-- キースイッチ（G7・G8）で印刷するファイルは、menuconfig か printer.cfg の `[gcode_macro _BUTTON]` で決めます。
+- キースイッチ（G7・G8）で印刷するファイルは、menuconfig か printer.cfg の `[gcode_macro _BUTTON]` で決めます既定は `card_opt.gcode` と `card_opt_mama.gcode` で、このリポジトリの `gcodes/` にあります（`<pochitron2>` はこのリポジトリの場所）。
 
 ## 手順 11：BASE\_BOTTOM を付けて仕上げる
 
