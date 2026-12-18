@@ -22,6 +22,10 @@ Exceptions:
   CC BY-SA 3.0 (http://kanjivg.tagaini.net).
 - tools/card/hershey/ : Hershey Sans, SIL Open Font License 1.1
   (tools/card/hershey/OFL.txt).
+- tools/card/land-50m.json : world-atlas, Copyright 2013-2019 Michael Bostock,
+  ISC License; made from Natural Earth data (public domain).
+- tools/card/openforce_logo.png : the logo of 秘密結社オープンフォース, which
+  owns it; not covered by CC BY-NC-SA 4.0.
 - gcodes/ files made from third-party models or pictures (for example
   3DBenchy.gcode) remain under the licenses of their original works.
 - Third-party models in parts/ (for example the BIGTREETECH SKR Pico,

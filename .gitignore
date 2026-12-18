@@ -8,3 +8,4 @@ _tmp_*.json
 
 # 旧版の資料（管理しない）
 doc/old/
+__pycache__/
