@@ -3,7 +3,9 @@
 Positronベースのペンプロッタです。
 カードサイズのテーブルをCore XY で動かして描画します。ボディは130ｍｍサイズの八角形ベースで、ペンは固定した位置でソレノイドにより上下します。
 
-<img src="penplotter/img/manual/cover_assembly_clear.png" alt="pochitron2 の完成図" width="360">
+<p align="center">
+  <img src="penplotter/img/manual/cover_assembly_clear.png" alt="pochitron2 の完成図" width="360">
+</p>
 
 ## 仕様
 
