@@ -30,7 +30,7 @@ Positronベースのペンプロッタです。
 
 ## iPad で描く（描画アプリ）
 
-[tools/penplot.html](tools/penplot.html) は、iPad の Safari で絵を描いてそのまま pochitron2 に描かせるアプリです（PenPlotter の描画アプリ v1.7.1 を pochitron2 用に直したもの。iPad mini 6 の横向きに合わせた画面）。
+[tools/penplot.html](tools/penplot.html) は、iPad の Safari で絵を描いてそのまま pochitron2 に描かせるアプリです（[PenPlotterApp](https://github.com/pokibon3/PenPlotterApp) の描画アプリ（Fraxinus0pen 用）を pochitron2 用に直したもの。iPad mini 6 の横向きに合わせた画面）。
 
 - えんぴつ・けしごむ・やりなおしで描き、「ぷろっと」で本体に送って描かせる。描き終わったら、送ったファイルは本体から消す
 - 「しゃしん」で写真を線にする。モードは 写真・輪郭（初期値）、写真・濃淡（線を重ねて塗る）、線画・イラストの 3 つ。「回転」で写真を 90° ずつ回せる
