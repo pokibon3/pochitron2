@@ -28,6 +28,24 @@ Positronベースのペンプロッタです。
 
 パーツリスト（印刷部品・購入品・ねじ）、11 の組立工程、配線、ファームウェアの書き込みまでを載せています。元の文書は [pochitron2_assembly_manual.md](penplotter/manual/pochitron2_assembly_manual.md) で、`build_manual.py` で PDF にします。
 
+## iPad で描く（描画アプリ）
+
+[tools/penplot.html](tools/penplot.html) は、iPad の Safari で絵を描いてそのまま pochitron2 に描かせるアプリです（PenPlotter の描画アプリ v1.7.1 を pochitron2 用に直したもの。iPad mini 6 の横向きに合わせた画面）。
+
+- えんぴつ・けしごむ・やりなおしで描き、「ぷろっと」で本体に送って描かせる。描き終わったら、送ったファイルは本体から消す
+- 「しゃしん」で写真を線にする。モードは 写真・輪郭（初期値）、写真・濃淡（線を重ねて塗る）、線画・イラストの 3 つ。「回転」で写真を 90° ずつ回せる
+- 「ほぞん」「よみこみ」で本体の G-code を読み書きする。名刺の G-code を下絵（テンプレート）にもできる
+- 「せってい」で描画と移動の速度（既定 6000 / 9000 mm/分）を変える
+
+本体に置いて、本体から開きます。ストレージのほかのファイル（G-code、printer.cfg、設定）は変わりません（ESP32Klipper のファイル API の `www` ルートを使う）。
+
+```sh
+python3 tools/upload_www.py                       # 本体のアクセスポイント（192.168.4.1）につないでいるとき
+python3 tools/upload_www.py --host <本体の IP>     # 家の WiFi などで本体の IP がわかっているとき
+```
+
+iPad の Safari で `http://192.168.4.1/penplot.html`（または `http://<本体の IP>/penplot.html`）を開きます。
+
 ## フォルダ構成
 
 | フォルダ | 内容 |
@@ -37,6 +55,7 @@ Positronベースのペンプロッタです。
 | [klipper/](klipper/) | Klipper の設定 `printer.cfg`（Raspberry Pi の Klipper で動かしていたころのもの） |
 | [gcodes/](gcodes/) | pochitron2 用の G-code（名刺、クリスマスカード、3DBenchy、ベルト、組立図、テスト用 `test/`）。描ける範囲 X 0.7〜78.7、Y 3〜53.35 mm に合わせてある |
 | [tools/card/](tools/card/) | 名刺やカードの G-code を作るスクリプト（`mkpochi.py`：pochitron2 の名刺、`mkcard.py`：秋葉原ロボット部の名刺、`mkxmas.py`：クリスマスカード、`mkopenforce.py`：秘密結社オープンフォースの名刺、`gcode_preview.py`：SVG で確認） |
+| [tools/](tools/) | `penplot.html`：iPad の描画アプリ、`upload_www.py`：それを本体に置く（上の「iPad で描く」） |
 | [parts/](parts/) | 元になった STEP などの部品データ |
 | [doc/](doc/) | 参考資料（SKR Pico のマニュアル、ソレノイドドライバの回路図など） |
 | [archive/](archive/) | 旧版 v2〜v5 |

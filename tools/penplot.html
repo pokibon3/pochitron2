@@ -1,0 +1,3675 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>pochitron2 描画アプリ - iPad版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .settings-panel {
+            flex: 0 0 160px;
+            width: 160px !important;
+            background: rgba(248, 250, 252, 0.9);
+            padding: 12px;
+            border-right: 1px solid rgba(226, 232, 240, 0.8);
+            overflow-y: auto;
+        }
+
+        .app-version {
+            margin-top: 6px;
+            color: #94a3b8;
+            font-size: 10px;
+            line-height: 1;
+            text-align: center;
+            user-select: none;
+        }
+        
+        .canvas-area {
+            width: 600px !important;   /* the 560 px canvas and 16 px padding */
+            height: 100% !important;
+            flex: 0 0 auto !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 16px;
+            background: linear-gradient(45deg, #f0f9ff, #e0f2fe);
+            overflow-y: auto;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+        }
+        
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 3px;
+            height: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+            margin-right: 4px;
+        }
+        
+        .input-group {
+            margin-bottom: 6px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 10px;
+            color: #475569;
+            margin-bottom: 2px;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 4px 6px;
+            border: 2px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 10px;
+            transition: all 0.2s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+        
+        .speed-slider {
+            width: 100%;
+            margin: 4px 0;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 3px;
+            border-radius: 2px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            outline: none;
+        }
+        
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            border: 2px solid #667eea;
+        }
+        
+        .button {
+            width: 100%;
+            padding: 32px 6px;
+            margin: 3px 0;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .button:hover::before {
+            left: 100%;
+        }
+        
+        .button-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .button-secondary {
+            background: linear-gradient(135deg, #f472b6, #ec4899);
+            color: white;
+        }
+        
+        .button-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .button-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        .button-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .button-info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+        
+        .button:active {
+            transform: translateY(1px);
+        }
+
+        .button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-toggle-active {
+            box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.35);
+        }
+        
+        .button-icon {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .button-half-height {
+            padding-top: 24px;
+            padding-bottom: 24px;
+        }
+
+        .button-half-spacer {
+            height: 23px;
+        }
+
+        .button-small {
+            padding-top: 10px;
+            padding-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .camera-preview {
+            width: 100%;
+            aspect-ratio: 78 / 50.35;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            background: #0f172a;
+            object-fit: cover;
+            margin-bottom: 6px;
+        }
+
+        .camera-info {
+            font-size: 10px;
+            color: #334155;
+            margin: 4px 0 6px;
+            line-height: 1.3;
+        }
+
+        .canvas-stage {
+            position: relative;
+            width: 840px;
+            height: 542px;
+        }
+
+        .canvas-camera-preview {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            display: none;
+            z-index: 1;
+        }
+
+        .canvas-camera-preview.visible {
+            display: block;
+        }
+        
+        .drawing-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            border: 3px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: crosshair;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            touch-action: none;
+        }
+
+        .drawing-canvas.with-camera {
+            background: transparent;
+        }
+
+        .drawing-canvas.eraser-mode {
+            cursor: cell;
+        }
+
+        .canvas-controls {
+            width: 100%;
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 10;
+            touch-action: manipulation;
+        }
+
+        .canvas-controls .input-group {
+            margin-bottom: 8px;
+        }
+
+        .canvas-controls .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .canvas-controls .input-group label {
+            font-size: 12px;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .canvas-controls select {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            color: #0f172a;
+            font: inherit;
+        }
+
+        .canvas-controls .speed-slider {
+            height: 10px;
+            margin: 6px 0;
+            border-radius: 6px;
+            touch-action: pan-y;
+        }
+
+        .canvas-controls .speed-slider::-webkit-slider-thumb {
+            width: 20px;
+            height: 20px;
+        }
+
+        .status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 6px;
+            font-size: 12px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+        
+        .status.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .status.success {
+            background: rgba(16, 185, 129, 0.9);
+        }
+        
+        .status.error {
+            background: rgba(239, 68, 68, 0.9);
+        }
+        
+        .status.warning {
+            background: rgba(245, 158, 11, 0.9);
+        }
+        
+        .connection-status {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-left: 6px;
+            background: #ef4444;
+        }
+        
+        .connection-status.connected {
+            background: #10b981;
+        }
+
+        .connection-test-result {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #475569;
+            min-height: 16px;
+        }
+
+        .connection-test-result.success {
+            color: #059669;
+        }
+
+        .connection-test-result.error {
+            color: #dc2626;
+        }
+        
+        .progress-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .progress-dialog {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 16px 64px rgba(0, 0, 0, 0.2);
+            min-width: 250px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 3px;
+        }
+
+        .settings-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2100;
+            padding: 16px;
+        }
+
+        .settings-modal-overlay.show {
+            display: flex;
+        }
+
+        .settings-modal {
+            width: min(520px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 16px 64px rgba(0, 0, 0, 0.28);
+            padding: 14px;
+        }
+
+        .settings-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .settings-modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .settings-modal-close {
+            width: auto;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .template-setting { display: flex; gap: 8px; align-items: stretch; }
+        .template-setting .button { padding: 10px 12px; margin: 0; font-size: 12px; }
+        .template-setting .button-danger { width: auto; flex: 0 0 auto; }
+        .template-file-status {
+            margin-top: 8px; padding: 8px 10px; border-radius: 5px;
+            background: #f1f5f9; color: #475569; font-size: 11px; overflow-wrap: anywhere;
+        }
+        .template-file-status.configured { background: #ecfdf5; color: #047857; }
+
+        .gcode-browser-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2200;
+            padding: 16px;
+        }
+
+        .gcode-browser-overlay.show {
+            display: flex;
+        }
+
+        .gcode-browser {
+            width: min(560px, 100%);
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 16px 64px rgba(0, 0, 0, 0.28);
+            padding: 14px;
+        }
+
+        .gcode-browser-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .gcode-browser-title {
+            margin: 0;
+            color: #0f172a;
+            font-size: 18px;
+        }
+
+        .gcode-browser-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .gcode-browser-actions .button {
+            width: auto;
+            margin: 0;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .gcode-sort-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin: 0 0 8px;
+        }
+
+        .gcode-sort-controls .button {
+            width: auto;
+            margin: 0;
+            padding: 6px 10px;
+            font-size: 11px;
+        }
+
+        .gcode-sort-controls .button.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .gcode-file-list {
+            min-height: 120px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .gcode-file-message {
+            padding: 24px 12px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .gcode-file-item {
+            display: block;
+            width: 100%;
+            margin: 0;
+            padding: 12px;
+            border: 0;
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+            color: #0f172a;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .gcode-file-item:last-child {
+            border-bottom: 0;
+        }
+
+        .gcode-file-item:active {
+            background: #e2e8f0;
+        }
+
+        .gcode-file-name {
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .gcode-file-meta {
+            display: block;
+            margin-top: 4px;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .gcode-folder {
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .gcode-folder-toggle {
+            display: block;
+            width: 100%;
+            margin: 0;
+            padding: 12px;
+            border: 0;
+            background: white;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .gcode-folder-toggle::before {
+            content: '▸  📁 ';
+            color: #64748b;
+        }
+
+        .gcode-folder.open > .gcode-folder-toggle::before {
+            content: '▾  📂 ';
+        }
+
+        .gcode-folder-contents {
+            display: none;
+            margin-left: 24px;
+            padding-left: 10px;
+            border-top: 1px solid #e2e8f0;
+            border-left: 2px solid #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .gcode-folder.open > .gcode-folder-contents {
+            display: block;
+        }
+
+        .gcode-folder-contents .gcode-file-item {
+            background: #f1f5f9;
+            border-left: 3px solid #94a3b8;
+        }
+        /* iPad mini 6, landscape (Safari about 1133 x 670): drawing tools on the
+           left, plot / files / photo / settings on the right, the canvas
+           (78 x 50.35 mm) as large as fits between them */
+        body { height: 100dvh; }
+        .app-container { height: 100dvh; border-radius: 0; }
+        .settings-panel.side-panel {
+            flex: 0 0 124px;
+            width: 124px !important;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .side-panel.right {
+            border-right: none;
+            border-left: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .side-panel .section {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            padding: 8px 6px;
+        }
+        .side-panel .button {
+            flex: 1 1 0;
+            min-height: 52px;
+            max-height: 100px;
+            padding: 0 4px;
+            margin: 4px 0;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 15px;
+        }
+        .side-panel .button-icon { width: 28px; height: 28px; }
+        .side-panel .button-half-spacer { flex: 0 0 10px; height: 10px; }
+        .canvas-area {
+            width: auto !important;
+            flex: 1 1 auto !important;
+            padding: 12px;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .canvas-controls {
+            width: 840px;
+            margin-top: 8px;
+            padding: 6px 12px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .canvas-controls .input-group,
+        .canvas-controls .input-group:last-child { flex: 1 1 0; margin-bottom: 0; }
+        .side-panel.left .button { max-height: 150px; }
+        /* status messages over the top of the canvas, clear of the buttons */
+        .status { top: 18px; right: auto; left: 50%; transform: translate(-50%, -20px); }
+        .status.show { transform: translate(-50%, 0); }
+        /* ---- pochitron2 look: the machine's dark grey and orange ---------- */
+        :root {
+            --bg: #1f2227;
+            --panel: #292d34;
+            --tile: #353a42;
+            --tile-hi: #40464f;
+            --line: #444a54;
+            --text: #eceef1;
+            --muted: #9ba2ad;
+            --accent: #ff7a1a;
+            --accent-hi: #ff9445;
+            --danger: #ff6a5c;
+        }
+        body, .app-container { background: var(--bg); color: var(--text); }
+        .app-container { box-shadow: none; backdrop-filter: none; }
+        .settings-panel.side-panel { background: var(--bg); border: none; padding: 14px 10px; }
+        .side-panel .section {
+            background: transparent; border: none; box-shadow: none; padding: 0; gap: 10px;
+        }
+        .side-panel .button-half-spacer { flex: 0 0 8px; height: 8px; }
+        .side-panel .button { margin: 0; }
+        .canvas-area { background: var(--bg); padding: 14px 6px; }
+
+        /* buttons: one quiet tile style; colour only where it means something */
+        .button {
+            background: var(--tile);
+            color: var(--text);
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+        }
+        .button::before { display: none; }
+        .button-toggle-active, .button-toggle-active:hover {
+            background: var(--tile-hi);
+            color: var(--accent-hi);
+            box-shadow: inset 0 0 0 2px var(--accent);
+        }
+        .button-toggle-active .button-icon { fill: var(--accent); }
+        .button:disabled { opacity: 0.35; }
+        .app-version { color: #6b717c; margin-top: 2px; }
+
+        /* the card: white paper on the dark desk */
+        .drawing-canvas {
+            border: none;
+            border-radius: 4px;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 36px rgba(0, 0, 0, 0.55);
+        }
+
+        /* image settings bar */
+        .canvas-controls {
+            background: var(--panel);
+            border: none;
+            border-radius: 12px;
+            box-shadow: none;
+            margin-top: 12px;
+            padding: 8px 14px;
+        }
+        .canvas-controls .input-group label { color: var(--muted); font-size: 11px; letter-spacing: 0.03em; }
+        .canvas-controls select {
+            background: var(--tile); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+        }
+        .speed-slider { background: var(--line); height: 4px; }
+        .canvas-controls .speed-slider { height: 4px; }
+        .speed-slider::-webkit-slider-thumb {
+            background: var(--accent); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* messages, progress and dialogs */
+        .status { border-radius: 999px; padding: 7px 16px; font-weight: 600; background: #111316; }
+        .status.success { background: #2f3a2f; color: #b8f0b0; }
+        .status.error { background: #4a2523; color: #ffc9c3; }
+        .status.warning { background: #4a3a1f; color: #ffe0a8; }
+        .progress-fill { background: var(--accent); }
+        .section-title::before { background: var(--accent); }
+        .settings-modal .button, .gcode-browser .button, .progress-dialog .button { padding-top: 12px; padding-bottom: 12px; }
+        .gcode-sort-controls .button.active { background: var(--accent); color: #1b1d21; }
+        /* dialogs in the same dark grey */
+        .settings-modal, .gcode-browser, .progress-dialog {
+            background: var(--panel); color: var(--text);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .settings-modal-overlay, .gcode-browser-overlay, .progress-overlay { background: rgba(10, 11, 13, 0.6); }
+        .settings-modal-title, .gcode-browser-title, .section-title { color: var(--text); }
+        .settings-modal .section { background: var(--tile); border: none; box-shadow: none; }
+        .settings-modal .button, .gcode-browser .button { background: var(--tile-hi); }
+        .settings-modal .button:hover, .gcode-browser .button:hover { background: #4d545e; }
+        .input-group label, .settings-modal .section > div:not(.section-title):not(.input-group) { color: var(--muted); }
+        .input-group input {
+            background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+        }
+        .template-file-status { background: var(--panel); color: var(--muted); }
+        .template-file-status.configured { background: #2f3a2f; color: #b8f0b0; }
+        .connection-test-result { color: var(--muted); }
+        .connection-test-result.success { color: #8ee08a; }
+        .connection-test-result.error { color: var(--danger); }
+        .progress-bar { background: var(--line); }
+        .gcode-file-list { background: var(--tile); border-color: var(--line); }
+        .gcode-file-item, .gcode-folder, .gcode-folder-toggle { background: var(--tile); color: var(--text); border-color: var(--line); }
+        .gcode-file-item:active, .gcode-folder-toggle:active { background: var(--tile-hi); }
+        .gcode-folder-contents { background: var(--panel); }
+        .gcode-file-meta, .gcode-file-message, .gcode-folder-toggle::before { color: var(--muted); }
+        /* buttons that stand out from the desk */
+        :root { --bg: #17191d; --tile: #3b414a; --tile-hi: #48505a; }
+        .button {
+        }
+        .side-panel .button { font-size: 15px; gap: 6px; }
+        .side-panel .button-icon { width: 32px; height: 32px; }
+        .button .button-icon { fill: #ffffff; }
+        .side-panel.left .button, .side-panel.right .button { max-height: 120px; }
+        /* the original bright colours */
+        .button { border: none; color: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); }
+        .button-primary { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .button-secondary { background: linear-gradient(135deg, #f472b6, #ec4899); }
+        .button-success { background: linear-gradient(135deg, #10b981, #059669); }
+        .button-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .button-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .button-info { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .settings-modal .button, .gcode-browser .button { background: var(--tile-hi); }
+        .button:hover { filter: brightness(1.08); }
+        .button:active { transform: translateY(1px); }
+        .button .button-icon { fill: #fff; }
+        .button.button-toggle-active {
+            box-shadow: inset 0 0 0 3px #fff, 0 0 16px rgba(255, 255, 255, 0.35);
+        }
+        /* keep clear of plotting: more room between けす and ぷろっと */
+        .side-panel.left .button-half-spacer { flex: 0 0 36px; height: 36px; }
+        /* photo mode (waiting for かくてい): the other buttons step back */
+        body.vector-pending .side-panel .button:not(#vectorOkButton) {
+            filter: grayscale(1) brightness(0.55);
+            opacity: 0.5;
+            box-shadow: none;
+        }
+        body.vector-pending #vectorOkButton {
+            box-shadow: inset 0 0 0 3px #fff, 0 0 22px rgba(16, 185, 129, 0.75);
+            animation: vector-ok-pulse 1.4s ease-in-out infinite;
+        }
+        @keyframes vector-ok-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        /* 回転: labelled like the other controls, as tall as the mode select */
+        .canvas-controls .rotate-group { flex: 0 0 auto; }
+        .canvas-controls select,
+        .canvas-controls .rotate-button { height: 38px; box-sizing: border-box; }
+        .canvas-controls .rotate-button {
+            width: auto; min-width: 84px; margin: 0; padding: 0 14px;
+            flex-direction: row; gap: 6px; font-size: 14px; border-radius: 8px;
+        }
+        .canvas-controls .rotate-button .button-icon { width: 22px; height: 22px; }
+        body.vector-pending .canvas-controls .rotate-button { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); }
+        .canvas-controls .rotate-button:disabled { filter: grayscale(1) brightness(.6); opacity: .45; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="settings-panel side-panel left">
+            <div class="section">
+                <button class="button button-info button-half-height" id="pencilModeButton" onclick="setToolMode('pencil')">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M3 17.25V21h3.75L18.81 8.94l-3.75-3.75L3 17.25Zm19.71-11.04a1.003 1.003 0 0 0 0-1.42l-2.5-2.5a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 2-1.66Z"/>
+                    </svg>
+                    えんぴつ
+                </button>
+                <button class="button button-warning button-half-height" id="eraserModeButton" onclick="setToolMode('eraser')">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M16.24 3.56a2 2 0 0 1 2.83 0l1.37 1.37a2 2 0 0 1 0 2.83l-9.9 9.9a2 2 0 0 1-1.42.58H4.93a2 2 0 0 1-1.41-.59l-.96-.96a2 2 0 0 1 0-2.82l10.85-10.31L16.24 3.56ZM5.1 16.2h3.96l2.31-2.31-4.27-4.27-4.14 3.94 2.14 2.64Z"/>
+                    </svg>
+                    けしごむ
+                </button>
+                <button class="button button-warning button-half-height" id="undoButton" onclick="undoLastStroke()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>
+                    </svg>
+                    やりなおし
+                </button>
+                <button class="button button-danger button-half-height" id="clearButton" onclick="clearCanvas()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                    けす
+                </button>
+                <div class="button-half-spacer"></div>
+                <button class="button button-success button-half-height" id="plotButton" onclick="executePlot()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    ぷろっと
+                </button>
+            </div>
+        </div>
+        <div class="canvas-area">
+            <div class="canvas-stage">
+                <video id="cameraPreview" class="canvas-camera-preview" autoplay muted playsinline></video>
+                <canvas id="drawingCanvas" class="drawing-canvas" width="840" height="542"></canvas>
+            </div>
+            <div class="canvas-controls">
+                <div class="input-group">
+                    <label>画像処理モード</label>
+                    <select id="vectorModeSelect">
+                        <option value="photo" selected>写真・輪郭</option>
+                        <option value="hatch">写真・濃淡（線で塗る）</option>
+                        <option value="lineart">線画・イラスト</option>
+                    </select>
+                </div>
+                <div class="input-group rotate-group">
+                    <label>回転</label>
+                    <button class="button button-info rotate-button" id="rotateButton" type="button"
+                            onclick="rotatePhoto()" title="写真を 90° 回す" disabled>
+                        <svg class="button-icon" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg>
+                        <span id="rotateValue">0°</span>
+                    </button>
+                </div>
+                <div class="input-group">
+                    <label><span id="vecParam1Label">線の量</span> <span id="edgeThresholdValue">50</span></label>
+                    <input type="range" class="speed-slider" id="edgeThresholdSlider"
+                           min="0" max="100" step="1" value="50">
+                </div>
+                <div class="input-group">
+                    <label><span id="vecParam2Label">短い線を省く</span> <span id="minPathLengthValue">1.5 mm</span></label>
+                    <input type="range" class="speed-slider" id="minPathLengthSlider"
+                           min="5" max="60" step="1" value="15">
+                </div>
+            </div>
+        </div>
+        <div class="settings-panel side-panel right">
+            <div class="section">
+                <button class="button button-secondary button-half-height" id="saveButton" onclick="saveGCode()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
+                    </svg>
+                    ほぞん
+                </button>
+                <button class="button button-secondary button-half-height" id="loadButton" onclick="loadGCode()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                    </svg>
+                    よみこみ
+                </button>
+                <div class="button-half-spacer"></div>
+                <button class="button button-primary button-half-height" id="photoButton" onclick="handlePhotoButtonClick()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M9 4l1.5-2h3L15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4zm3 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-2.2a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/>
+                    </svg>
+                    しゃしん
+                </button>
+                <button class="button button-success button-half-height" id="vectorOkButton" onclick="confirmVectorization()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M9 16.2 4.8 12l-1.6 1.6L9 19.4 20.8 7.6 19.2 6z"/>
+                    </svg>
+                    かくてい
+                </button>
+                <div class="button-half-spacer"></div>
+                <button class="button button-info button-half-height" id="settingsButton" onclick="openSettingsScreen()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.14 7.14 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.51.4 1.05.71 1.63.94l.36 2.54c.04.24.25.42.49.42h3.8c.24 0 .45-.18.49-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5z"/>
+                    </svg>
+                    せってい
+                </button>
+                <div class="app-version" id="appVersion"></div>
+                <div class="camera-info" id="cameraInfo" style="display: none;"></div>
+                <!--
+                <button class="button button-info" onclick="endSession()">
+                    <svg class="button-icon" viewBox="0 0 24 24">
+                        <path d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2a2 2 0 0 1 2 2v2h-2V4H4v16h10v-2h2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10Z"/>
+                    </svg>
+                    おわる
+                </button>
+                -->
+            </div>
+            
+        </div>
+
+    </div>
+    
+    <div class="status" id="statusMessage"></div>
+    
+    <div class="progress-overlay" id="progressOverlay">
+        <div class="progress-dialog">
+            <h3 id="progressTitle">処理中...</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="progressText">準備中...</p>
+            <p id="progressElapsed">経過 0.0秒</p>
+        </div>
+    </div>
+
+    <div class="settings-modal-overlay" id="settingsOverlay">
+        <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+            <div class="settings-modal-header">
+                <h2 class="settings-modal-title" id="settingsTitle">せってい</h2>
+                <button class="button button-secondary settings-modal-close" onclick="closeSettingsScreen()">
+                    とじる
+                </button>
+            </div>
+
+            <div class="section">
+                <div class="section-title">スピード設定</div>
+                <div class="input-group">
+                    <label>描画（ペンを下ろして描く） <span id="speedValue">6000</span> mm/分</label>
+                    <input type="range" class="speed-slider" id="speedSlider"
+                           min="1500" max="9000" step="500" value="6000">
+                </div>
+                <div class="input-group">
+                    <label>移動（ペンを上げて動く） <span id="travelSpeedValue">9000</span> mm/分</label>
+                    <input type="range" class="speed-slider" id="travelSpeedSlider"
+                           min="3000" max="15000" step="500" value="9000">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Klipper設定</div>
+                <div class="input-group">
+                    <label>ホスト</label>
+                    <input type="text" id="klipperHost" value="192.168.4.1">
+                </div>
+                <div class="input-group">
+                    <label>ポート</label>
+                    <input type="text" id="klipperPort" value="80">
+                </div>
+                <button class="button button-primary" onclick="testConnection()">
+                    <span class="connection-status" id="connectionStatus"></span>
+                    接続テスト
+                </button>
+                <div class="connection-test-result" id="connectionTestResult">未テスト</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">G-codeテンプレート</div>
+                <div class="input-group">
+                    <label>用紙の隅に描画するロゴなどを設定します</label>
+                </div>
+                <div class="template-setting">
+                    <button class="button button-primary" type="button" onclick="chooseTemplateGCode()">ファイルを選択</button>
+                    <button class="button button-danger" id="deleteTemplateButton" type="button" onclick="deleteTemplateGCode()" disabled>削除</button>
+                </div>
+                <div class="template-file-status" id="templateFileStatus">テンプレートは設定されていません</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="gcode-browser-overlay" id="gcodeBrowserOverlay">
+        <div class="gcode-browser" role="dialog" aria-modal="true" aria-labelledby="gcodeBrowserTitle">
+            <div class="gcode-browser-header">
+                <h2 class="gcode-browser-title" id="gcodeBrowserTitle">G-codeをよみこみ</h2>
+                <div class="gcode-browser-actions">
+                    <button class="button button-secondary" id="gcodeLocalActionButton" onclick="chooseLocalGCode()">この端末</button>
+                    <button class="button button-secondary" onclick="closeGCodeBrowser()">とじる</button>
+                </div>
+            </div>
+            <div class="gcode-sort-controls" id="gcodeSortControls">
+                <button class="button button-secondary active" id="gcodeSortAsc" onclick="setGCodeSortDirection('asc')">名前 ↑</button>
+                <button class="button button-secondary" id="gcodeSortDesc" onclick="setGCodeSortDirection('desc')">名前 ↓</button>
+            </div>
+            <div class="gcode-file-list" id="gcodeFileList">
+                <div class="gcode-file-message">読み込み中...</div>
+            </div>
+        </div>
+    </div>
+    
+    <input type="file" id="fileInput" accept=".gcode" style="display: none;">
+    <input type="file" id="templateFileInput" accept=".gcode,.gco,.g" style="display: none;">
+    <input type="file" id="photoInput" accept="image/*" style="display: none;">
+
+    <script>
+        let drawingPaths = [];
+        let templatePaths = [];
+        let templateFilename = null;
+        let currentPath = [];
+        let loadedGCodeFilename = null;
+        let isDrawing = false;
+        let isEraserMode = false;
+        let gcodeLines = [];
+        let cameraStream = null;
+        let cameraFacingMode = 'environment';
+        let liveVectorPreviewTimer = null;
+        let lowResPreviewDebounceTimer = null;
+        let progressElapsedTimer = null;
+        let progressStartedAtMs = 0;
+        let isVectorizingFrame = false;
+        let photoSourceImage = null;
+        let activeVectorSource = 'none';
+        let isLowResPreviewActive = false;
+        const eraserRadiusPx = 9;
+        const liveVectorIntervalMs = 220;
+        const liveVectorDownscale = 0.55;
+        const liveVectorDebounceMs = 140;
+        const liveVectorMaxWidthPx = 980;
+        const livePhotoMaxWidthPx = 820;
+        const minVectorWidthPx = 640;
+        let vectorWorkCanvas = null;
+        let vectorWorkCtx = null;
+        
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWidth = 840;
+        const canvasHeight = 542;   // pochitron2: 78 x 50.35 mm, landscape
+        const cameraPreview = document.getElementById('cameraPreview');
+        const cameraInfo = document.getElementById('cameraInfo');
+        const edgeThresholdSlider = document.getElementById('edgeThresholdSlider');
+        const edgeThresholdValue = document.getElementById('edgeThresholdValue');
+        const vectorModeSelect = document.getElementById('vectorModeSelect');
+        const minPathLengthSlider = document.getElementById('minPathLengthSlider');
+        const minPathLengthValue = document.getElementById('minPathLengthValue');
+        const pencilModeButton = document.getElementById('pencilModeButton');
+        const eraserModeButton = document.getElementById('eraserModeButton');
+        // このファイルを修正するたびに更新する
+        const APP_VERSION = '1.7.1-pochitron2';
+        const TEMPLATE_STORAGE_KEY = 'penplot.gcodeTemplate.v1';
+
+        const undoButton = document.getElementById('undoButton');
+        const plotButton = document.getElementById('plotButton');
+        const saveButton = document.getElementById('saveButton');
+        const loadButton = document.getElementById('loadButton');
+        const clearButton = document.getElementById('clearButton');
+        const photoButton = document.getElementById('photoButton');
+        let photoInput = document.getElementById('photoInput');
+        const vectorOkButton = document.getElementById('vectorOkButton');
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const gcodeBrowserOverlay = document.getElementById('gcodeBrowserOverlay');
+        const gcodeBrowserTitle = document.getElementById('gcodeBrowserTitle');
+        const gcodeLocalActionButton = document.getElementById('gcodeLocalActionButton');
+        const gcodeSortControls = document.getElementById('gcodeSortControls');
+        const gcodeSortAsc = document.getElementById('gcodeSortAsc');
+        const gcodeSortDesc = document.getElementById('gcodeSortDesc');
+        const gcodeFileList = document.getElementById('gcodeFileList');
+        const connectionTestResult = document.getElementById('connectionTestResult');
+        const templateFileStatus = document.getElementById('templateFileStatus');
+        const deleteTemplateButton = document.getElementById('deleteTemplateButton');
+        const progressOverlay = document.getElementById('progressOverlay');
+        const progressTitle = document.getElementById('progressTitle');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const progressElapsed = document.getElementById('progressElapsed');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('appVersion').textContent = `v${APP_VERSION}`;
+            if (location.protocol.startsWith('http') && location.hostname) {
+                // served by pochitron2 itself: talk to the same host
+                document.getElementById('klipperHost').value = location.hostname;
+                document.getElementById('klipperPort').value = location.port || '80';
+            }
+            setupCanvas();
+            setupEventListeners();
+            loadStoredTemplate();
+            setToolMode('pencil');
+        });
+        
+        function setupCanvas() {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#000000';
+        }
+        
+        function setupEventListeners() {
+            // Speed slider
+            const speedSlider = document.getElementById('speedSlider');
+            const speedValue = document.getElementById('speedValue');
+            
+            speedSlider.addEventListener('input', function() {
+                speedValue.textContent = this.value;
+            });
+            const travelSpeedSlider = document.getElementById('travelSpeedSlider');
+            const travelSpeedValue = document.getElementById('travelSpeedValue');
+            travelSpeedSlider.addEventListener('input', function() {
+                travelSpeedValue.textContent = this.value;
+            });
+
+            edgeThresholdSlider.addEventListener('input', function() {
+                showVectorParams();
+                updateCameraInfoText();
+                scheduleLowResPreviewRefresh();
+            });
+
+            vectorModeSelect.addEventListener('change', function() {
+                switchVectorParams();
+                updateCameraInfoText();
+                scheduleLowResPreviewRefresh();
+            });
+
+            minPathLengthSlider.addEventListener('input', function() {
+                showVectorParams();
+                updateCameraInfoText();
+                scheduleLowResPreviewRefresh();
+            });
+            
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('mouseleave', endDraw);
+            
+            canvas.addEventListener('touchstart', handleTouch, { passive: false });
+            canvas.addEventListener('touchmove', handleTouch, { passive: false });
+            canvas.addEventListener('touchend', handleTouchEnd, { passive: false });
+            
+            document.getElementById('fileInput').addEventListener('change', handleFileLoad);
+            document.getElementById('templateFileInput').addEventListener('change', handleTemplateFileLoad);
+            bindPhotoInputListener();
+            window.addEventListener('beforeunload', stopCamera);
+
+            settingsOverlay.addEventListener('click', (event) => {
+                if (event.target === settingsOverlay) {
+                    closeSettingsScreen();
+                }
+            });
+
+            gcodeBrowserOverlay.addEventListener('click', (event) => {
+                if (event.target === gcodeBrowserOverlay) {
+                    closeGCodeBrowser();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    if (gcodeBrowserOverlay.classList.contains('show')) closeGCodeBrowser();
+                    if (settingsOverlay.classList.contains('show')) closeSettingsScreen();
+                }
+            });
+
+            updateActionLockState();
+        }
+
+        function isVectorConfirmationPending() {
+            return isLowResPreviewActive && (activeVectorSource === 'camera' || activeVectorSource === 'photo');
+        }
+
+        function updateActionLockState() {
+            const locked = isVectorConfirmationPending();
+            const gatedButtons = [pencilModeButton, eraserModeButton, undoButton, plotButton, saveButton, loadButton, clearButton];
+            for (const button of gatedButtons) {
+                if (button) button.disabled = locked;
+            }
+            if (vectorOkButton) vectorOkButton.disabled = !locked;
+            // photo mode: only かくてい stands out
+            document.body.classList.toggle('vector-pending', locked);
+            // rotation: only while a photo is being previewed (before かくてい)
+            const rotateButton = document.getElementById('rotateButton');
+            if (rotateButton) rotateButton.disabled = !(locked && activeVectorSource === 'photo' && photoSourceImage);
+        }
+
+        function ensureVectorConfirmedForAction() {
+            if (!isVectorConfirmationPending()) return true;
+            showStatus('先に かくてい してください', 'warning');
+            return false;
+        }
+
+        function openSettingsScreen() {
+            settingsOverlay.classList.add('show');
+        }
+
+        function closeSettingsScreen() {
+            settingsOverlay.classList.remove('show');
+        }
+
+        async function chooseTemplateGCode() {
+            await openGCodeBrowser('template');
+        }
+
+        function handleTemplateFileLoad(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = String(e.target.result || '');
+                    setTemplateGCode(file.name, content);
+                } catch (error) {
+                    showStatus(`テンプレートを設定できません: ${error.message}`, 'error');
+                }
+            };
+            reader.onerror = () => showStatus('テンプレートファイルを読み込めませんでした', 'error');
+            reader.readAsText(file);
+        }
+
+        function loadStoredTemplate() {
+            try {
+                const stored = localStorage.getItem(TEMPLATE_STORAGE_KEY);
+                if (stored) {
+                    const template = JSON.parse(stored);
+                    const paths = parseGCodeLines(String(template.content || '').split('\n'));
+                    if (paths.length === 0) throw new Error('描画パスがありません');
+                    templateFilename = template.filename || 'template.gcode';
+                    templatePaths = paths;
+                }
+            } catch (error) {
+                localStorage.removeItem(TEMPLATE_STORAGE_KEY);
+                templateFilename = null;
+                templatePaths = [];
+            }
+            updateTemplateSettingDisplay();
+            redrawCanvas();
+        }
+
+        function deleteTemplateGCode() {
+            if (!templateFilename) return;
+            if (!confirm(`テンプレート「${templateFilename}」を削除しますか？`)) return;
+            localStorage.removeItem(TEMPLATE_STORAGE_KEY);
+            templateFilename = null;
+            templatePaths = [];
+            updateTemplateSettingDisplay();
+            redrawCanvas();
+            showStatus('テンプレートを削除しました', 'success');
+        }
+
+        function updateTemplateSettingDisplay() {
+            const configured = templatePaths.length > 0;
+            templateFileStatus.textContent = configured
+                ? `設定中: ${templateFilename}（${templatePaths.length}パス）`
+                : 'テンプレートは設定されていません';
+            templateFileStatus.classList.toggle('configured', configured);
+            deleteTemplateButton.disabled = !configured;
+        }
+
+        function setTemplateGCode(filename, content) {
+            const paths = parseGCodeLines(String(content || '').split('\n'));
+            if (paths.length === 0) throw new Error('描画パスがありません');
+            localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify({ filename, content }));
+            templateFilename = filename;
+            templatePaths = paths;
+            updateTemplateSettingDisplay();
+            redrawCanvas();
+            showStatus(`${filename} をテンプレートに設定しました`, 'success');
+        }
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            
+            if (e.type === 'touchstart') {
+                startDraw({ offsetX: x, offsetY: y });
+            } else if (e.type === 'touchmove') {
+                draw({ offsetX: x, offsetY: y });
+            }
+        }
+        
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            endDraw();
+        }
+        
+        function startDraw(event) {
+            if (!ensureVectorConfirmedForAction()) return;
+            const x = Math.max(0, Math.min(event.offsetX, canvasWidth));
+            const y = Math.max(0, Math.min(event.offsetY, canvasHeight));
+            
+            isDrawing = true;
+            currentPath = [{x: x, y: y}];
+
+            if (!isEraserMode) {
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            }
+        }
+        
+        function draw(event) {
+            if (!isDrawing) return;
+            
+            const x = Math.max(0, Math.min(event.offsetX, canvasWidth));
+            const y = Math.max(0, Math.min(event.offsetY, canvasHeight));
+            const point = {x: x, y: y};
+
+            if (isEraserMode) {
+                const prev = currentPath[currentPath.length - 1];
+                currentPath.push(point);
+                eraseByStrokeSegment(prev, point);
+                return;
+            }
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            currentPath.push(point);
+        }
+        
+        function endDraw() {
+            if (isDrawing) {
+                isDrawing = false;
+                if (!isEraserMode && currentPath.length > 1) {
+                    drawingPaths.push([...currentPath]);
+                }
+                currentPath = [];
+            }
+        }
+
+        function setToolMode(mode) {
+            isEraserMode = mode === 'eraser';
+            isDrawing = false;
+            currentPath = [];
+
+            pencilModeButton.classList.toggle('button-toggle-active', !isEraserMode);
+            eraserModeButton.classList.toggle('button-toggle-active', isEraserMode);
+            pencilModeButton.setAttribute('aria-pressed', !isEraserMode ? 'true' : 'false');
+            eraserModeButton.setAttribute('aria-pressed', isEraserMode ? 'true' : 'false');
+            canvas.classList.toggle('eraser-mode', isEraserMode);
+
+            showStatus(isEraserMode ? 'けしごむモード オン' : 'えんぴつモード オン', 'success');
+        }
+
+        function updateCameraControlLabels() {
+            // Camera control buttons are hidden/removed in photo-only workflow.
+        }
+
+        function refreshLowResPreview() {
+            if (!isLowResPreviewActive) return;
+            if (activeVectorSource === 'camera' && cameraStream) {
+                vectorizeCurrentFrame(true, { live: true, maxWidth: liveVectorMaxWidthPx });
+                return;
+            }
+            if (activeVectorSource === 'photo' && photoSourceImage) {
+                vectorizePhotoImage(true, { live: true, maxWidth: livePhotoMaxWidthPx });
+            }
+        }
+
+        function scheduleLowResPreviewRefresh() {
+            if (lowResPreviewDebounceTimer) {
+                clearTimeout(lowResPreviewDebounceTimer);
+            }
+            lowResPreviewDebounceTimer = setTimeout(() => {
+                lowResPreviewDebounceTimer = null;
+                refreshLowResPreview();
+            }, liveVectorDebounceMs);
+        }
+
+        function eraseByStrokeSegment(eraserStart, eraserEnd) {
+            const result = eraseFromPathsBySegment(drawingPaths, eraserStart, eraserEnd, eraserRadiusPx);
+            if (!result.changed) return;
+            drawingPaths = result.paths;
+            redrawCanvas();
+        }
+
+        function eraseFromPathsBySegment(paths, eraserStart, eraserEnd, radius) {
+            const nextPaths = [];
+            let changed = false;
+
+            for (const path of paths) {
+                if (path.length < 2) continue;
+
+                let chunk = [];
+
+                for (let i = 1; i < path.length; i++) {
+                    const segStart = path[i - 1];
+                    const segEnd = path[i];
+                    const distance = segmentToSegmentDistance(segStart, segEnd, eraserStart, eraserEnd);
+                    const hit = distance <= radius;
+
+                    if (hit) {
+                        changed = true;
+                        if (chunk.length >= 2) {
+                            nextPaths.push(chunk);
+                        }
+                        chunk = [];
+                        continue;
+                    }
+
+                    if (chunk.length === 0) {
+                        chunk.push(segStart);
+                    } else {
+                        const tail = chunk[chunk.length - 1];
+                        if (tail.x !== segStart.x || tail.y !== segStart.y) {
+                            chunk.push(segStart);
+                        }
+                    }
+                    chunk.push(segEnd);
+                }
+
+                if (chunk.length >= 2) {
+                    nextPaths.push(chunk);
+                }
+            }
+
+            return { paths: nextPaths, changed };
+        }
+
+        function segmentToSegmentDistance(a, b, c, d) {
+            if (segmentsIntersect(a, b, c, d)) return 0;
+            return Math.min(
+                pointToSegmentDistance(a, c, d),
+                pointToSegmentDistance(b, c, d),
+                pointToSegmentDistance(c, a, b),
+                pointToSegmentDistance(d, a, b)
+            );
+        }
+
+        function pointToSegmentDistance(point, start, end) {
+            const dx = end.x - start.x;
+            const dy = end.y - start.y;
+            if (dx === 0 && dy === 0) {
+                const px = point.x - start.x;
+                const py = point.y - start.y;
+                return Math.hypot(px, py);
+            }
+
+            const t = ((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy);
+            const clamped = Math.max(0, Math.min(1, t));
+            const projX = start.x + clamped * dx;
+            const projY = start.y + clamped * dy;
+            return Math.hypot(point.x - projX, point.y - projY);
+        }
+
+        function segmentsIntersect(a, b, c, d) {
+            const o1 = orientation(a, b, c);
+            const o2 = orientation(a, b, d);
+            const o3 = orientation(c, d, a);
+            const o4 = orientation(c, d, b);
+
+            if (o1 !== o2 && o3 !== o4) return true;
+            if (o1 === 0 && onSegment(a, c, b)) return true;
+            if (o2 === 0 && onSegment(a, d, b)) return true;
+            if (o3 === 0 && onSegment(c, a, d)) return true;
+            if (o4 === 0 && onSegment(c, b, d)) return true;
+            return false;
+        }
+
+        function orientation(a, b, c) {
+            const value = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+            if (Math.abs(value) < 1e-6) return 0;
+            return value > 0 ? 1 : -1;
+        }
+
+        function onSegment(a, b, c) {
+            return (
+                b.x <= Math.max(a.x, c.x) + 1e-6 &&
+                b.x + 1e-6 >= Math.min(a.x, c.x) &&
+                b.y <= Math.max(a.y, c.y) + 1e-6 &&
+                b.y + 1e-6 >= Math.min(a.y, c.y)
+            );
+        }
+        
+        function clearCanvas() {
+            if (!ensureVectorConfirmedForAction()) return;
+            if (!confirm('キャンバスをクリアしますか？')) return;
+            drawingPaths = [];
+            gcodeLines = [];
+            loadedGCodeFilename = null;
+            redrawCanvas();
+            showStatus(templatePaths.length > 0 ? 'テンプレート以外をクリアしました' : 'キャンバスをクリアしました', 'success');
+        }
+
+        function openProgressOverlay(title, text, width = '0%') {
+            progressTitle.textContent = title;
+            progressText.textContent = text;
+            progressFill.style.width = width;
+            progressOverlay.style.display = 'flex';
+            progressStartedAtMs = performance.now();
+            progressElapsed.textContent = '経過 0.0秒';
+            if (progressElapsedTimer) clearInterval(progressElapsedTimer);
+            progressElapsedTimer = setInterval(() => {
+                const elapsedSec = (performance.now() - progressStartedAtMs) / 1000;
+                progressElapsed.textContent = `経過 ${elapsedSec.toFixed(1)}秒`;
+            }, 100);
+        }
+
+        function updateProgressOverlay(text, width = null) {
+            progressText.textContent = text;
+            if (width !== null) progressFill.style.width = width;
+        }
+
+        function closeProgressOverlay() {
+            if (progressElapsedTimer) {
+                clearInterval(progressElapsedTimer);
+                progressElapsedTimer = null;
+            }
+            progressOverlay.style.display = 'none';
+            progressTitle.textContent = '処理中...';
+            progressText.textContent = '準備中...';
+            progressFill.style.width = '0%';
+            progressElapsed.textContent = '経過 0.0秒';
+        }
+
+        async function waitForVectorizerIdle() {
+            while (isVectorizingFrame) {
+                await new Promise((resolve) => setTimeout(resolve, 30));
+            }
+        }
+
+        async function flushProgressOverlayToScreen() {
+            await new Promise(requestAnimationFrame);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+
+        async function confirmVectorization() {
+            if (activeVectorSource === 'camera') {
+                if (!cameraStream) {
+                    showStatus('カメラを起動してください', 'warning');
+                    return;
+                }
+                if (!cameraPreview.videoWidth || !cameraPreview.videoHeight) {
+                    showStatus('カメラ映像の準備中です', 'warning');
+                    return;
+                }
+                stopLiveVectorPreview();
+                openProgressOverlay('確定処理中...', '高解像度で確定中...', '15%');
+                await flushProgressOverlayToScreen();
+                await waitForVectorizerIdle();
+                updateProgressOverlay('高解像度で確定中...', '40%');
+                await flushProgressOverlayToScreen();
+                const ok = vectorizeCurrentFrame(false, { live: false });
+                if (ok) {
+                    updateProgressOverlay('確定完了', '100%');
+                    stopCamera();
+                    showStatus('高解像度ベクトルを確定し、カメラを停止しました', 'success');
+                    setTimeout(closeProgressOverlay, 450);
+                } else {
+                    closeProgressOverlay();
+                }
+                return;
+            }
+
+            if (activeVectorSource === 'photo') {
+                if (!photoSourceImage) {
+                    showStatus('しゃしんを選択してください', 'warning');
+                    return;
+                }
+                openProgressOverlay('確定処理中...', '高解像度で確定中...', '15%');
+                await flushProgressOverlayToScreen();
+                await waitForVectorizerIdle();
+                updateProgressOverlay('高解像度で確定中...', '40%');
+                await flushProgressOverlayToScreen();
+                const ok = vectorizePhotoImage(false, { live: false });
+                if (ok) {
+                    updateProgressOverlay('確定完了', '100%');
+                    isLowResPreviewActive = false;
+                    photoSourceImage = null;
+                    activeVectorSource = 'none';
+                    updateActionLockState();
+                    showStatus('高解像度で確定しました', 'success');
+                    setTimeout(closeProgressOverlay, 450);
+                } else {
+                    closeProgressOverlay();
+                }
+                return;
+            }
+
+            showStatus('しゃしん または カメラ入力を選択してください', 'warning');
+        }
+
+        function handlePhotoButtonClick() {
+            resetPhotoInputElement();
+            photoInput.click();
+        }
+
+        async function handlePhotoFileSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) {
+                showStatus('写真が選択されませんでした', 'warning');
+                return;
+            }
+
+            try {
+                if (cameraStream) {
+                    stopCamera();
+                }
+
+                const image = await loadImageFromFile(file);
+                photoSourceImage = image;
+                photoRotation = 0;
+                document.getElementById('rotateValue').textContent = '0°';
+                activeVectorSource = 'photo';
+                isLowResPreviewActive = true;
+                updateActionLockState();
+                setToolMode('pencil');
+
+                const ok = vectorizePhotoImage(false, { live: true, maxWidth: livePhotoMaxWidthPx });
+                if (ok) {
+                    showStatus('低解像度プレビュー中。OKで高解像度確定', 'success');
+                }
+            } catch (error) {
+                showStatus('写真の読み込みに失敗しました', 'error');
+            } finally {
+                photoInput.value = '';
+            }
+        }
+
+        function bindPhotoInputListener() {
+            if (!photoInput) return;
+            photoInput.addEventListener('change', handlePhotoFileSelect);
+        }
+
+        function resetPhotoInputElement() {
+            if (!photoInput) return;
+            const freshInput = photoInput.cloneNode(false);
+            photoInput.replaceWith(freshInput);
+            photoInput = freshInput;
+            bindPhotoInputListener();
+        }
+
+        function loadImageFromFile(file) {
+            return new Promise((resolve, reject) => {
+                const objectUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = function() {
+                    URL.revokeObjectURL(objectUrl);
+                    resolve(img);
+                };
+                img.onerror = function() {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(new Error('image-load-failed'));
+                };
+                img.src = objectUrl;
+            });
+        }
+        
+        async function toggleCamera() {
+            if (cameraStream) {
+                showStatus('カメラは起動中です', 'warning');
+                return;
+            }
+
+            if (!window.isSecureContext) {
+                showStatus('Camera requires HTTPS (or localhost)', 'error');
+                return;
+            }
+
+            if (!navigator.mediaDevices) {
+                showStatus('navigator.mediaDevices is unavailable', 'error');
+                return;
+            }
+
+            if (!navigator.mediaDevices.getUserMedia) {
+                showStatus('getUserMedia is unavailable on this browser', 'error');
+                return;
+            }
+
+            await startCamera();
+        }
+
+        async function startCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: cameraFacingMode },
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    },
+                    audio: false
+                });
+
+                cameraPreview.srcObject = cameraStream;
+                await cameraPreview.play();
+
+                const track = cameraStream.getVideoTracks()[0];
+                const settings = track ? track.getSettings() : {};
+
+                cameraPreview.classList.add('visible');
+                canvas.classList.add('with-camera');
+                activeVectorSource = 'camera';
+                isLowResPreviewActive = true;
+                updateActionLockState();
+                setToolMode('pencil');
+                updateCameraInfoText(settings);
+                updateCameraControlLabels();
+                vectorizeCurrentFrame(true, { live: true });
+                startLiveVectorPreview();
+                showStatus('Camera started', 'success');
+            } catch (error) {
+                cameraStream = null;
+                showStatus('Camera start failed', 'error');
+            }
+        }
+
+        async function switchCameraFacing() {
+            cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+            const lens = cameraFacingMode === 'environment' ? 'アウト' : 'イン';
+            updateCameraControlLabels();
+
+            if (cameraStream) {
+                stopCamera();
+                await startCamera();
+                return;
+            }
+
+            showStatus(`カメラ切替先を${lens}に設定`, 'success');
+        }
+
+        function stopCamera() {
+            if (!cameraStream) return;
+
+            for (const track of cameraStream.getTracks()) {
+                track.stop();
+            }
+
+            cameraPreview.pause();
+            cameraPreview.srcObject = null;
+            cameraPreview.classList.remove('visible');
+            canvas.classList.remove('with-camera');
+            cameraInfo.textContent = 'カメラ: オフ';
+            cameraStream = null;
+            stopLiveVectorPreview();
+            if (activeVectorSource === 'camera') {
+                activeVectorSource = 'none';
+                isLowResPreviewActive = false;
+            }
+            updateActionLockState();
+            updateCameraControlLabels();
+        }
+
+        async function captureAndVectorize() {
+            if (!cameraStream || !cameraPreview.videoWidth || !cameraPreview.videoHeight) {
+                showStatus('Start camera first', 'warning');
+                return;
+            }
+
+            const ok = vectorizeCurrentFrame(false);
+            if (!ok) {
+                return;
+            }
+
+            startLiveVectorPreview();
+        }
+
+        function startLiveVectorPreview() {
+            if (activeVectorSource !== 'camera') return;
+            if (liveVectorPreviewTimer) return;
+
+            liveVectorPreviewTimer = setInterval(() => {
+                if (!cameraStream) return;
+                if (isVectorizingFrame) return;
+                vectorizeCurrentFrame(true, { live: true, maxWidth: liveVectorMaxWidthPx });
+            }, liveVectorIntervalMs);
+            showStatus('Live vector preview started', 'success');
+        }
+
+        function stopLiveVectorPreview() {
+            if (!liveVectorPreviewTimer) return;
+            clearInterval(liveVectorPreviewTimer);
+            liveVectorPreviewTimer = null;
+        }
+
+        function vectorizeCurrentFrame(silent, options = {}) {
+            if (!cameraPreview.videoWidth || !cameraPreview.videoHeight) return false;
+            if (isVectorizingFrame) return false;
+            const live = !!options.live;
+            isVectorizingFrame = true;
+            try {
+                const maxWidth = Number.isFinite(options.maxWidth) ? options.maxWidth : null;
+                const baseOptions = live ? { downscale: liveVectorDownscale, maxWidth } : {};
+                let vectorPaths = extractVectorPathsFromCameraFrame(baseOptions);
+                if (vectorPaths.length === 0) {
+                    vectorPaths = extractVectorPathsFromCameraFrame({
+                        ...baseOptions,
+                        levelOverride: Math.min(100, getEdgeLevel() + 12),
+                        minPointsOverride: Math.max(10, Math.floor(getMinPathLength() * 0.9))
+                    });
+                }
+                if (vectorPaths.length === 0) {
+                    vectorPaths = extractVectorPathsFromCameraFrame({
+                        ...baseOptions,
+                        levelOverride: Math.min(100, getEdgeLevel() + 24),
+                        minPointsOverride: Math.max(8, Math.floor(getMinPathLength() * 0.75)),
+                        useThinning: false
+                    });
+                }
+
+                // Each recapture replaces previous vector data.
+                drawingPaths = [];
+                redrawCanvas();
+
+                if (vectorPaths.length === 0) {
+                    if (!silent) showStatus('No contour detected', 'warning');
+                    return false;
+                }
+
+                drawingPaths = vectorPaths;
+                redrawCanvas();
+                if (!silent) showStatus(`Vectorized ${vectorPaths.length} paths`, 'success');
+                return true;
+            } catch (error) {
+                if (!silent) showStatus('Vectorization failed', 'error');
+                return false;
+            } finally {
+                isVectorizingFrame = false;
+            }
+        }
+
+        function vectorizePhotoImage(silent, options = {}) {
+            if (!photoSourceImage) return false;
+            if (isVectorizingFrame) return false;
+            const live = !!options.live;
+            const sourceW = photoSourceImage.naturalWidth || photoSourceImage.width || 0;
+            const sourceH = photoSourceImage.naturalHeight || photoSourceImage.height || 0;
+            if (!sourceW || !sourceH) return false;
+
+            isVectorizingFrame = true;
+            try {
+                const maxWidth = Number.isFinite(options.maxWidth) ? options.maxWidth : null;
+                const baseOptions = live
+                    ? { downscale: liveVectorDownscale, fitMode: 'contain', maxWidth }
+                    : { fitMode: 'contain' };
+                let vectorPaths = extractVectorPathsFromCameraFrame(baseOptions, photoSourceImage, sourceW, sourceH);
+                if (vectorPaths.length === 0) {
+                    vectorPaths = extractVectorPathsFromCameraFrame({
+                        ...baseOptions,
+                        levelOverride: Math.min(100, getEdgeLevel() + 12),
+                        minPointsOverride: Math.max(10, Math.floor(getMinPathLength() * 0.9))
+                    }, photoSourceImage, sourceW, sourceH);
+                }
+                if (vectorPaths.length === 0) {
+                    vectorPaths = extractVectorPathsFromCameraFrame({
+                        ...baseOptions,
+                        levelOverride: Math.min(100, getEdgeLevel() + 24),
+                        minPointsOverride: Math.max(8, Math.floor(getMinPathLength() * 0.75)),
+                        useThinning: false
+                    }, photoSourceImage, sourceW, sourceH);
+                }
+
+                drawingPaths = [];
+                redrawCanvas();
+
+                if (vectorPaths.length === 0) {
+                    if (!silent) showStatus('輪郭を検出できませんでした', 'warning');
+                    return false;
+                }
+
+                drawingPaths = vectorPaths;
+                redrawCanvas();
+                if (!silent) showStatus(`写真をベクトル化しました (${vectorPaths.length}パス)`, 'success');
+                return true;
+            } catch (error) {
+                if (!silent) showStatus('写真のベクトル化に失敗しました', 'error');
+                return false;
+            } finally {
+                isVectorizingFrame = false;
+            }
+        }
+
+        // ---- Photo to pen lines (pochitron2) --------------------------------
+        // The picture is drawn into a work canvas the size of the drawing
+        // canvas (times R), so lengths can be given in mm on the card:
+        //   hatch   濃淡: darker areas get more layers of hatching (45, 135,
+        //           0, 90 deg); runs on neighbouring lines are joined in a
+        //           zig-zag where the joint stays in the dark, so the pen
+        //           lifts less.  Strong outlines are added on top.
+        //   photo   輪郭: Canny (Gaussian blur, Sobel, non-maximum
+        //           suppression, hysteresis); edges traced into polylines
+        //           that end at junctions, smoothed and simplified.
+        //   lineart 線画: adaptive threshold, thinning, traced the same way.
+        const MM_PER_CANVAS_PX = 78.0 / canvasWidth;
+
+        function extractVectorPathsFromCameraFrame(options = {}, sourceElement = cameraPreview, sourceWArg = null, sourceHArg = null) {
+            const mode = getVectorMode();
+            const live = Number.isFinite(options.downscale) || Number.isFinite(options.maxWidth);
+            const fitMode = options.fitMode === 'contain' ? 'contain' : 'cover';
+            const rawW = sourceWArg || cameraPreview.videoWidth || 1280;
+            const rawH = sourceHArg || cameraPreview.videoHeight || 720;
+            // photos can be turned 90 deg at a time (rotatePhoto)
+            const rot = sourceElement === cameraPreview ? 0 : photoRotation;
+            const quarter = rot === 90 || rot === 270;
+            const sourceW = quarter ? rawH : rawW, sourceH = quarter ? rawW : rawH;
+            const fit = fitMode === 'contain'
+                ? getContainTransform(sourceW, sourceH, canvasWidth, canvasHeight)
+                : getCoverTransform(sourceW, sourceH, canvasWidth, canvasHeight);
+
+            // work resolution: R work px per canvas px
+            const R = mode === 'hatch' ? 1 : (live ? 1 : 1.5);
+            const W = Math.round(canvasWidth * R), H = Math.round(canvasHeight * R);
+            if (!vectorWorkCanvas) {
+                vectorWorkCanvas = document.createElement('canvas');
+                vectorWorkCtx = vectorWorkCanvas.getContext('2d', { willReadFrequently: true });
+            }
+            vectorWorkCanvas.width = W;
+            vectorWorkCanvas.height = H;
+            const wctx = vectorWorkCtx;
+            wctx.fillStyle = '#fff';
+            wctx.fillRect(0, 0, W, H);
+            const ix0 = Math.max(0, fit.offsetX * R), iy0 = Math.max(0, fit.offsetY * R);
+            const ix1 = Math.min(W, (fit.offsetX + sourceW * fit.scale) * R);
+            const iy1 = Math.min(H, (fit.offsetY + sourceH * fit.scale) * R);
+            wctx.save();
+            wctx.translate((fit.offsetX + sourceW * fit.scale / 2) * R, (fit.offsetY + sourceH * fit.scale / 2) * R);
+            wctx.rotate(rot * Math.PI / 180);
+            wctx.drawImage(sourceElement, -rawW * fit.scale * R / 2, -rawH * fit.scale * R / 2,
+                           rawW * fit.scale * R, rawH * fit.scale * R);
+            wctx.restore();
+            const px = wctx.getImageData(0, 0, W, H).data;
+            const n = W * H;
+            const gray = new Float32Array(n);
+            for (let i = 0, p = 0; i < n; i++, p += 4) {
+                gray[i] = 0.299 * px[p] + 0.587 * px[p + 1] + 0.114 * px[p + 2];
+            }
+            // only the picture's own area counts (not the white bars of 'contain')
+            const rect = { x0: ix0, y0: iy0, x1: ix1, y1: iy1 };
+            stretchContrast(gray, W, rect);
+
+            const mmPerPx = MM_PER_CANVAS_PX / R;
+            let paths;
+            if (mode === 'hatch') {
+                paths = hatchPaths(gray, W, H, rect, mmPerPx);
+            } else if (mode === 'lineart') {
+                const g8 = Uint8Array.from(gray, v => Math.max(0, Math.min(255, Math.round(v))));
+                const binary = adaptiveDarkThreshold(g8, W, H, getVectorParam1());
+                const cleaned = removeIsolatedBinaryPixels(binary, W, H);
+                const thin = thinBinaryMap(cleaned, W, H, 30);
+                paths = traceSkeleton(thin, W, H, rect, mmPerPx, getVectorParam2() / 10);
+            } else {
+                const edges = cannyEdges(gray, W, H, rect, getVectorParam1());
+                paths = traceSkeleton(edges, W, H, rect, mmPerPx, getVectorParam2() / 10);
+            }
+            // work px -> canvas px
+            const out = [];
+            for (const p of paths) {
+                out.push(p.map(q => ({
+                    x: Math.max(0, Math.min(canvasWidth, q.x / R)),
+                    y: Math.max(0, Math.min(canvasHeight, q.y / R))
+                })));
+            }
+            return out;
+        }
+
+        // 2..98 % of the picture's grey levels to 0..255, then a little local
+        // contrast (unsharp mask) so faces and small parts keep their shape
+        function stretchContrast(gray, W, rect) {
+            const sample = [];
+            for (let y = Math.ceil(rect.y0); y < rect.y1; y += 3)
+                for (let x = Math.ceil(rect.x0); x < rect.x1; x += 3) sample.push(gray[y * W + x]);
+            if (!sample.length) return;
+            sample.sort((a, b) => a - b);
+            const lo = sample[Math.floor(sample.length * 0.02)], hi = sample[Math.floor(sample.length * 0.98)];
+            const k = 255 / Math.max(1, hi - lo);
+            const H = gray.length / W;
+            const blur = gaussianBlur(gray, W, H, 6);
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                const i = y * W + x;
+                if (x < rect.x0 || x >= rect.x1 || y < rect.y0 || y >= rect.y1) { gray[i] = 255; continue; }
+                let v = (gray[i] - lo) * k;
+                v += 0.5 * (v - (blur[i] - lo) * k);
+                gray[i] = Math.max(0, Math.min(255, v));
+            }
+        }
+
+        // Gaussian blur, approximated by three box blurs
+        function gaussianBlur(src, W, H, sigma) {
+            let a = Float32Array.from(src), b = new Float32Array(src.length);
+            const r = Math.max(1, Math.round(Math.sqrt(12 * sigma * sigma / 3 + 1) / 2));
+            for (let pass = 0; pass < 3; pass++) {
+                boxH(a, b, W, H, r); boxV(b, a, W, H, r);
+            }
+            return a;
+        }
+        function boxH(s, d, W, H, r) {
+            for (let y = 0; y < H; y++) {
+                const o = y * W; let acc = 0;
+                for (let x = -r; x <= r; x++) acc += s[o + Math.min(W - 1, Math.max(0, x))];
+                for (let x = 0; x < W; x++) {
+                    d[o + x] = acc / (2 * r + 1);
+                    acc += s[o + Math.min(W - 1, x + r + 1)] - s[o + Math.max(0, x - r)];
+                }
+            }
+        }
+        function boxV(s, d, W, H, r) {
+            for (let x = 0; x < W; x++) {
+                let acc = 0;
+                for (let y = -r; y <= r; y++) acc += s[Math.min(H - 1, Math.max(0, y)) * W + x];
+                for (let y = 0; y < H; y++) {
+                    d[y * W + x] = acc / (2 * r + 1);
+                    acc += s[Math.min(H - 1, y + r + 1) * W + x] - s[Math.max(0, y - r) * W + x];
+                }
+            }
+        }
+
+        // Canny edges (1 px wide) inside rect; level 0..100: more = weaker edges too
+        function cannyEdges(gray, W, H, rect, level) {
+            const g = gaussianBlur(gray, W, H, 1.6);
+            const mag = new Float32Array(W * H), dir = new Uint8Array(W * H);
+            for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+                const i = y * W + x;
+                const gx = (g[i - W + 1] + 2 * g[i + 1] + g[i + W + 1]) - (g[i - W - 1] + 2 * g[i - 1] + g[i + W - 1]);
+                const gy = (g[i + W - 1] + 2 * g[i + W] + g[i + W + 1]) - (g[i - W - 1] + 2 * g[i - W] + g[i - W + 1]);
+                mag[i] = Math.hypot(gx, gy);
+                const a = (Math.atan2(gy, gx) * 180 / Math.PI + 180) % 180;
+                dir[i] = a < 22.5 || a >= 157.5 ? 0 : a < 67.5 ? 1 : a < 112.5 ? 2 : 3;
+            }
+            const inner = (x, y) => x >= rect.x0 + 3 && x < rect.x1 - 3 && y >= rect.y0 + 3 && y < rect.y1 - 3;
+            const nms = new Float32Array(W * H);
+            const off = [[1, 0], [1, 1], [0, 1], [-1, 1]];
+            const samples = [];
+            for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+                if (!inner(x, y)) continue;
+                const i = y * W + x, m = mag[i];
+                if (m < 4) continue;
+                const [dx, dy] = off[dir[i]];
+                if (m >= mag[i + dy * W + dx] && m > mag[i - dy * W - dx]) {
+                    nms[i] = m; samples.push(m);
+                }
+            }
+            const out = new Uint8Array(W * H);
+            if (!samples.length) return out;
+            samples.sort((a, b) => a - b);
+            // level 50: the strongest 30 % of the edge pixels seed the edges
+            const hiQ = 0.92 - level / 100 * 0.45;
+            const hiT = samples[Math.min(samples.length - 1, Math.floor(samples.length * hiQ))];
+            const loT = hiT * 0.45;
+            const stack = [];
+            for (let i = 0; i < W * H; i++) if (nms[i] >= hiT) { out[i] = 1; stack.push(i); }
+            while (stack.length) {
+                const i = stack.pop();
+                for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                    const j = i + dy * W + dx;
+                    if (!out[j] && nms[j] >= loT) { out[j] = 1; stack.push(j); }
+                }
+            }
+            return out;
+        }
+
+        // Trace a 1-px skeleton into polylines: from end points first, then
+        // the loops; a polyline ends at a junction.  Smoothed, simplified,
+        // and those shorter than minMm left out.
+        function traceSkeleton(map, W, H, rect, mmPerPx, minMm) {
+            const N8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+            map = thinBinaryMap(map, W, H, 8);        // 1 px wide, no stair corners
+            // deg: the branches at a pixel = 0 -> 1 changes round its 8 neighbours
+            // (1: an end, 2: on a line, 3 or more: a junction)
+            const deg = new Uint8Array(W * H);
+            for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+                const i = y * W + x;
+                if (!map[i]) continue;
+                let c = 0, n = 0;
+                for (let k = 0; k < 8; k++) {
+                    const a = map[i + N8[k][1] * W + N8[k][0]], b = map[i + N8[(k + 1) % 8][1] * W + N8[(k + 1) % 8][0]];
+                    if (!a && b) c++;
+                    n += a;
+                }
+                deg[i] = n === 0 ? 0 : (c === 0 ? 2 : c);
+            }
+            const used = new Uint8Array(W * H);   // pixels already on a polyline
+            const paths = [];
+            const follow = (start) => {
+                const pts = [];
+                let i = start, prev = -1;
+                while (true) {
+                    used[i] = 1;
+                    pts.push({ x: i % W, y: (i / W) | 0 });
+                    if (prev >= 0 && deg[i] > 2) break;            // a junction ends it
+                    let next = -1;
+                    // 4-neighbours before diagonals: smoother, fewer stray branches
+                    for (const k of [0, 2, 4, 6, 1, 3, 5, 7]) {
+                        const j = i + N8[k][1] * W + N8[k][0];
+                        if (map[j] && !used[j]) { next = j; break; }
+                    }
+                    if (next < 0) {
+                        // close a loop back to the start
+                        if (pts.length > 2) {
+                            const sx = start % W, sy = (start / W) | 0, cx = i % W, cy = (i / W) | 0;
+                            if (Math.abs(sx - cx) <= 1 && Math.abs(sy - cy) <= 1) pts.push({ x: sx, y: sy });
+                        }
+                        break;
+                    }
+                    prev = i; i = next;
+                }
+                return pts;
+            };
+            const minPx = minMm / mmPerPx;
+            const keep = (pts) => {
+                if (pts.length < 2) return;
+                const sm = smoothPolyline(pts, 2);
+                if (getPolylineLength(sm) < minPx) return;
+                paths.push(simplifyPath(sm, 0.6));
+            };
+            // end points, and the branches leaving junctions
+            for (let i = 0; i < W * H; i++) if (map[i] && !used[i] && deg[i] === 1) keep(follow(i));
+            for (let i = 0; i < W * H; i++) {
+                if (!map[i] || deg[i] <= 2) continue;
+                used[i] = 1;
+                for (const [dx, dy] of N8) {
+                    const j = i + dy * W + dx;
+                    if (map[j] && !used[j]) {
+                        const pts = follow(j);
+                        pts.unshift({ x: i % W, y: (i / W) | 0 });
+                        keep(pts);
+                    }
+                }
+            }
+            for (let i = 0; i < W * H; i++) if (map[i] && !used[i]) keep(follow(i));   // loops
+            return joinPolylines(paths, 1.5);
+        }
+
+        function smoothPolyline(pts, r) {
+            if (pts.length < 2 * r + 2) return pts;
+            const out = [pts[0]];
+            for (let i = 1; i < pts.length - 1; i++) {
+                let sx = 0, sy = 0, c = 0;
+                for (let k = Math.max(0, i - r); k <= Math.min(pts.length - 1, i + r); k++) { sx += pts[k].x; sy += pts[k].y; c++; }
+                out.push({ x: sx / c, y: sy / c });
+            }
+            out.push(pts[pts.length - 1]);
+            return out;
+        }
+
+        // join polylines whose ends meet (within tol px), longest first
+        function joinPolylines(paths, tol) {
+            paths.sort((a, b) => b.length - a.length);
+            const t2 = tol * tol;
+            const d2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+            const out = [];
+            const alive = paths.map(() => true);
+            for (let i = 0; i < paths.length; i++) {
+                if (!alive[i]) continue;
+                let p = paths[i]; alive[i] = false;
+                let grown = true;
+                while (grown) {
+                    grown = false;
+                    for (let j = 0; j < paths.length; j++) {
+                        if (!alive[j]) continue;
+                        const q = paths[j], e = p[p.length - 1], s = p[0];
+                        if (d2(e, q[0]) <= t2) p = p.concat(q.slice(1));
+                        else if (d2(e, q[q.length - 1]) <= t2) p = p.concat(q.slice(0, -1).reverse());
+                        else if (d2(s, q[q.length - 1]) <= t2) p = q.concat(p.slice(1));
+                        else if (d2(s, q[0]) <= t2) p = q.slice().reverse().concat(p.slice(1));
+                        else continue;
+                        alive[j] = false; grown = true;
+                    }
+                }
+                out.push(p);
+            }
+            return out;
+        }
+
+        // Hatching by darkness.  Param 1 (濃さ 0..100) shifts the levels,
+        // param 2 is the spacing of the lines in 0.1 mm.
+        function hatchPaths(gray, W, H, rect, mmPerPx) {
+            const spacing = Math.max(0.4, getVectorParam2() / 10) / mmPerPx;   // px
+            const g = gaussianBlur(gray, W, H, Math.max(1, spacing * 0.35));
+            const shift = (getVectorParam1() - 50) / 100 * 0.3;
+            // darkness thresholds of the four layers
+            const levels = [0.30, 0.50, 0.68, 0.84].map(t => Math.min(0.97, Math.max(0.03, t - shift)));
+            const angles = [45, 135, 0, 90];
+            const dark = (x, y) => {
+                const xi = x | 0, yi = y | 0;
+                if (xi < rect.x0 || xi >= rect.x1 || yi < rect.y0 || yi >= rect.y1) return 0;
+                return 1 - g[yi * W + xi] / 255;
+            };
+            const minRun = 0.6 / mmPerPx, step = 0.5;
+            const paths = [];
+            angles.forEach((deg, li) => {
+                const t = levels[li], a = deg * Math.PI / 180;
+                const ux = Math.cos(a), uy = Math.sin(a);       // along the line
+                const vx = -uy, vy = ux;                           // across
+                // lines cover the picture's rectangle
+                const cs = [[rect.x0, rect.y0], [rect.x1, rect.y0], [rect.x0, rect.y1], [rect.x1, rect.y1]];
+                const vs = cs.map(([x, y]) => x * vx + y * vy), us = cs.map(([x, y]) => x * ux + y * uy);
+                const v0 = Math.min(...vs), v1 = Math.max(...vs), u0 = Math.min(...us), u1 = Math.max(...us);
+                // offset each layer by a fraction of the spacing
+                let lineNo = 0, last = null;
+                for (let v = v0 + spacing * (0.5 + li * 0.25); v < v1; v += spacing, lineNo++) {
+                    const runs = [];
+                    let run = null;
+                    for (let u = u0; u <= u1; u += step) {
+                        const x = u * ux + v * vx, y = u * uy + v * vy;
+                        if (dark(x, y) > t) {
+                            if (!run) run = [{ x, y }, { x, y }]; else run[1] = { x, y };
+                        } else if (run) { runs.push(run); run = null; }
+                    }
+                    if (run) runs.push(run);
+                    const good = runs.filter(r => Math.hypot(r[1].x - r[0].x, r[1].y - r[0].y) >= minRun);
+                    if (lineNo % 2) { good.reverse(); good.forEach(r => r.reverse()); }   // serpentine
+                    for (const r of good) {
+                        // zig-zag: join to the previous run if the joint is short and dark
+                        if (last && Math.hypot(r[0].x - last.x, r[0].y - last.y) <= spacing * 1.6) {
+                            const mx = (r[0].x + last.x) / 2, my = (r[0].y + last.y) / 2;
+                            if (dark(mx, my) > t) { paths[paths.length - 1].push(r[0], r[1]); last = r[1]; continue; }
+                        }
+                        paths.push([r[0], r[1]]);
+                        last = r[1];
+                    }
+                }
+            });
+            // strong outlines on top, so shapes stay clear
+            const edges = cannyEdges(gray, W, H, rect, 25);
+            for (const p of traceSkeleton(edges, W, H, rect, mmPerPx, 3)) paths.push(p);
+            return paths;
+        }
+
+        function thinEdgeMap(edge, gradient, width, height) {
+            const out = new Uint8Array(edge.length);
+            for (let y = 1; y < height - 1; y++) {
+                for (let x = 1; x < width - 1; x++) {
+                    const i = y * width + x;
+                    if (!edge[i]) continue;
+
+                    const g = gradient[i];
+                    let strongerNeighbor = false;
+                    let count = 0;
+
+                    for (let yy = -1; yy <= 1; yy++) {
+                        for (let xx = -1; xx <= 1; xx++) {
+                            if (xx === 0 && yy === 0) continue;
+                            const ni = (y + yy) * width + (x + xx);
+                            if (!edge[ni]) continue;
+                            count++;
+                            if (gradient[ni] > g) {
+                                strongerNeighbor = true;
+                            }
+                        }
+                    }
+
+                    // Keep local maxima and suppress thick edge bands.
+                    if (!strongerNeighbor && count <= 5) {
+                        out[i] = 1;
+                    }
+                }
+            }
+            return out;
+        }
+
+        function sobelMagnitude(buffer, width, index) {
+            const gx =
+                -buffer[index - width - 1] + buffer[index - width + 1] +
+                -2 * buffer[index - 1] + 2 * buffer[index + 1] +
+                -buffer[index + width - 1] + buffer[index + width + 1];
+            const gy =
+                -buffer[index - width - 1] - 2 * buffer[index - width] - buffer[index - width + 1] +
+                buffer[index + width - 1] + 2 * buffer[index + width] + buffer[index + width + 1];
+            return Math.sqrt(gx * gx + gy * gy);
+        }
+
+        function boxBlurGray(gray, width, height, radius) {
+            const out = new Uint8Array(gray.length);
+            const size = radius * 2 + 1;
+            const area = size * size;
+
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    let sum = 0;
+                    for (let ky = -radius; ky <= radius; ky++) {
+                        const yy = Math.max(0, Math.min(height - 1, y + ky));
+                        for (let kx = -radius; kx <= radius; kx++) {
+                            const xx = Math.max(0, Math.min(width - 1, x + kx));
+                            sum += gray[yy * width + xx];
+                        }
+                    }
+                    out[y * width + x] = Math.round(sum / area);
+                }
+            }
+            return out;
+        }
+
+        function adaptiveDarkThreshold(gray, width, height, levelOverride = null) {
+            const level = Number.isFinite(levelOverride) ? levelOverride : getEdgeLevel();
+            const radius = Math.max(8, Math.min(32, Math.round(width / 55)));
+            const bias = 30 - (level / 100) * 24;
+            const stride = width + 1;
+            const integral = new Float64Array((width + 1) * (height + 1));
+
+            for (let y = 1; y <= height; y++) {
+                let rowSum = 0;
+                for (let x = 1; x <= width; x++) {
+                    rowSum += gray[(y - 1) * width + (x - 1)];
+                    integral[y * stride + x] = integral[(y - 1) * stride + x] + rowSum;
+                }
+            }
+
+            const out = new Uint8Array(gray.length);
+            for (let y = 0; y < height; y++) {
+                const y0 = Math.max(0, y - radius);
+                const y1 = Math.min(height - 1, y + radius);
+                for (let x = 0; x < width; x++) {
+                    const x0 = Math.max(0, x - radius);
+                    const x1 = Math.min(width - 1, x + radius);
+                    const sum = integral[(y1 + 1) * stride + (x1 + 1)]
+                        - integral[y0 * stride + (x1 + 1)]
+                        - integral[(y1 + 1) * stride + x0]
+                        + integral[y0 * stride + x0];
+                    const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+                    const localMean = sum / area;
+                    if (gray[y * width + x] < localMean - bias) out[y * width + x] = 1;
+                }
+            }
+            return out;
+        }
+
+        function removeIsolatedBinaryPixels(binary, width, height) {
+            const out = new Uint8Array(binary.length);
+            for (let y = 1; y < height - 1; y++) {
+                for (let x = 1; x < width - 1; x++) {
+                    const i = y * width + x;
+                    if (!binary[i]) continue;
+                    let neighbors = 0;
+                    for (let yy = -1; yy <= 1; yy++) {
+                        for (let xx = -1; xx <= 1; xx++) {
+                            if (xx === 0 && yy === 0) continue;
+                            neighbors += binary[(y + yy) * width + x + xx];
+                        }
+                    }
+                    if (neighbors >= 2) out[i] = 1;
+                }
+            }
+            return out;
+        }
+
+        function thinBinaryMap(binary, width, height, maxIterations) {
+            const out = binary.slice();
+            const toDelete = [];
+            const at = (x, y) => out[y * width + x];
+
+            for (let iteration = 0; iteration < maxIterations; iteration++) {
+                let changed = false;
+                for (let phase = 0; phase < 2; phase++) {
+                    toDelete.length = 0;
+                    for (let y = 1; y < height - 1; y++) {
+                        for (let x = 1; x < width - 1; x++) {
+                            const i = y * width + x;
+                            if (!out[i]) continue;
+                            const p2 = at(x, y - 1), p3 = at(x + 1, y - 1);
+                            const p4 = at(x + 1, y), p5 = at(x + 1, y + 1);
+                            const p6 = at(x, y + 1), p7 = at(x - 1, y + 1);
+                            const p8 = at(x - 1, y), p9 = at(x - 1, y - 1);
+                            const neighbors = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+                            if (neighbors < 2 || neighbors > 6) continue;
+                            const sequence = [p2, p3, p4, p5, p6, p7, p8, p9, p2];
+                            let transitions = 0;
+                            for (let k = 0; k < 8; k++) {
+                                if (sequence[k] === 0 && sequence[k + 1] === 1) transitions++;
+                            }
+                            if (transitions !== 1) continue;
+                            if (phase === 0) {
+                                if (p2 * p4 * p6 !== 0 || p4 * p6 * p8 !== 0) continue;
+                            } else if (p2 * p4 * p8 !== 0 || p2 * p6 * p8 !== 0) {
+                                continue;
+                            }
+                            toDelete.push(i);
+                        }
+                    }
+                    if (toDelete.length > 0) changed = true;
+                    for (const i of toDelete) out[i] = 0;
+                }
+                if (!changed) break;
+            }
+            return out;
+        }
+
+        function traceHysteresisEdges(strong, weak, width, height) {
+            const out = new Uint8Array(strong.length);
+            const stack = [];
+            const dirs = [
+                [-1, -1], [0, -1], [1, -1],
+                [-1, 0],           [1, 0],
+                [-1, 1],  [0, 1],  [1, 1]
+            ];
+
+            for (let i = 0; i < strong.length; i++) {
+                if (strong[i]) {
+                    out[i] = 1;
+                    stack.push(i);
+                }
+            }
+
+            while (stack.length > 0) {
+                const i = stack.pop();
+                const x = i % width;
+                const y = (i / width) | 0;
+
+                for (let d = 0; d < dirs.length; d++) {
+                    const nx = x + dirs[d][0];
+                    const ny = y + dirs[d][1];
+                    if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+                    const ni = ny * width + nx;
+                    if (!weak[ni] || out[ni]) continue;
+                    out[ni] = 1;
+                    stack.push(ni);
+                }
+            }
+            return out;
+        }
+
+        function computeEdgeThreshold(gradient, levelOverride = null) {
+            const level = Number.isFinite(levelOverride) ? levelOverride : getEdgeLevel();
+            const samples = [];
+            const step = Math.max(1, Math.floor(gradient.length / 12000));
+            for (let i = 0; i < gradient.length; i += step) {
+                const g = gradient[i];
+                if (g > 0) samples.push(g);
+            }
+            if (samples.length === 0) return 8;
+            samples.sort((a, b) => a - b);
+            // 感度0は強い輪郭だけ、100は弱い輪郭も拾う。最大値ではなく分位点を
+            // 使うことで、反射や白飛びなど少数の外れ値に左右されにくくする。
+            const percentile = 0.98 - (level / 100) * 0.45;
+            const index = Math.max(0, Math.min(samples.length - 1, Math.floor(samples.length * percentile)));
+            return Math.max(6, samples[index]);
+        }
+
+        function getCoverTransform(srcW, srcH, dstW, dstH) {
+            const scale = Math.max(dstW / srcW, dstH / srcH);
+            const renderW = srcW * scale;
+            const renderH = srcH * scale;
+            return {
+                scale: scale,
+                offsetX: (dstW - renderW) / 2,
+                offsetY: (dstH - renderH) / 2
+            };
+        }
+
+        function getContainTransform(srcW, srcH, dstW, dstH) {
+            const scale = Math.min(dstW / srcW, dstH / srcH);
+            const renderW = srcW * scale;
+            const renderH = srcH * scale;
+            return {
+                scale: scale,
+                offsetX: (dstW - renderW) / 2,
+                offsetY: (dstH - renderH) / 2
+            };
+        }
+
+        function suppressDuplicatePaths(paths) {
+            const kept = [];
+            const meta = [];
+
+            for (let i = 0; i < paths.length; i++) {
+                const path = paths[i];
+                if (path.length < 2) continue;
+
+                const m = getPathMeta(path);
+                let duplicate = false;
+
+                for (let j = 0; j < meta.length; j++) {
+                    const k = meta[j];
+                    const overlap = bboxOverlapRatio(m.bbox, k.bbox);
+                    const centerDist = Math.hypot(m.cx - k.cx, m.cy - k.cy);
+                    const lenRatio = Math.min(m.length, k.length) / Math.max(m.length, k.length);
+                    if (overlap > 0.85 && centerDist < 6 && lenRatio > 0.7) {
+                        duplicate = true;
+                        break;
+                    }
+                }
+
+                if (!duplicate) {
+                    kept.push(path);
+                    meta.push(m);
+                }
+            }
+
+            return kept;
+        }
+
+        function suppressNearbyParallelPaths(paths) {
+            const kept = [];
+            const meta = [];
+
+            for (let i = 0; i < paths.length; i++) {
+                const path = paths[i];
+                if (path.length < 2) continue;
+                const m = getPathMeta(path);
+                let parallelDuplicate = false;
+
+                for (let j = 0; j < kept.length; j++) {
+                    const kPath = kept[j];
+                    const kMeta = meta[j];
+                    const lenRatio = Math.min(m.length, kMeta.length) / Math.max(m.length, kMeta.length);
+                    if (lenRatio < 0.4) continue;
+
+                    const directionDot = Math.abs(m.dirX * kMeta.dirX + m.dirY * kMeta.dirY);
+                    if (directionDot < 0.82) continue;
+
+                    const overlap = bboxOverlapRatio(m.bbox, kMeta.bbox);
+                    const gap = bboxGapDistance(m.bbox, kMeta.bbox);
+                    if (overlap < 0.08 && gap > 12) continue;
+
+                    const avgDistAB = estimatePathToPathDistance(path, kPath, 8);
+                    const avgDistBA = estimatePathToPathDistance(kPath, path, 8);
+                    const avgDist = Math.min(avgDistAB, avgDistBA);
+                    const nearThreshold = Math.max(6.5, Math.min(12, Math.min(m.length, kMeta.length) * 0.02));
+                    if (avgDist < nearThreshold) {
+                        parallelDuplicate = true;
+                        break;
+                    }
+                }
+
+                if (!parallelDuplicate) {
+                    kept.push(path);
+                    meta.push(m);
+                }
+            }
+
+            return kept;
+        }
+
+        function getPathMeta(path) {
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            let len = 0;
+            for (let i = 0; i < path.length; i++) {
+                const p = path[i];
+                if (p.x < minX) minX = p.x;
+                if (p.y < minY) minY = p.y;
+                if (p.x > maxX) maxX = p.x;
+                if (p.y > maxY) maxY = p.y;
+                if (i > 0) {
+                    const q = path[i - 1];
+                    len += Math.hypot(p.x - q.x, p.y - q.y);
+                }
+            }
+            const start = path[0];
+            const end = path[path.length - 1];
+            const vx = end.x - start.x;
+            const vy = end.y - start.y;
+            const vlen = Math.hypot(vx, vy) || 1;
+            return {
+                bbox: { minX, minY, maxX, maxY },
+                cx: (minX + maxX) / 2,
+                cy: (minY + maxY) / 2,
+                length: Math.max(1, len),
+                dirX: vx / vlen,
+                dirY: vy / vlen
+            };
+        }
+
+        function bboxOverlapRatio(a, b) {
+            const ix1 = Math.max(a.minX, b.minX);
+            const iy1 = Math.max(a.minY, b.minY);
+            const ix2 = Math.min(a.maxX, b.maxX);
+            const iy2 = Math.min(a.maxY, b.maxY);
+            const iw = Math.max(0, ix2 - ix1);
+            const ih = Math.max(0, iy2 - iy1);
+            const inter = iw * ih;
+            if (inter <= 0) return 0;
+            const areaA = Math.max(1, (a.maxX - a.minX) * (a.maxY - a.minY));
+            const areaB = Math.max(1, (b.maxX - b.minX) * (b.maxY - b.minY));
+            return inter / Math.min(areaA, areaB);
+        }
+
+        function bboxGapDistance(a, b) {
+            const dx = Math.max(0, Math.max(a.minX - b.maxX, b.minX - a.maxX));
+            const dy = Math.max(0, Math.max(a.minY - b.maxY, b.minY - a.maxY));
+            return Math.hypot(dx, dy);
+        }
+
+        function estimatePathToPathDistance(pathA, pathB, sampleCount = 6) {
+            if (pathA.length < 2 || pathB.length < 2) return Infinity;
+            const samples = Math.max(2, Math.min(sampleCount, pathA.length));
+            let total = 0;
+            for (let i = 0; i < samples; i++) {
+                const idx = Math.round((i * (pathA.length - 1)) / (samples - 1));
+                total += pointToPolylineDistance(pathA[idx], pathB);
+            }
+            return total / samples;
+        }
+
+        function pointToPolylineDistance(point, path) {
+            let minDist = Infinity;
+            for (let i = 1; i < path.length; i++) {
+                const dist = pointToSegmentDistance(point, path[i - 1], path[i]);
+                if (dist < minDist) minDist = dist;
+            }
+            return minDist;
+        }
+
+        function normalizeGrayContrast(gray) {
+            const sample = [];
+            const step = Math.max(1, Math.floor(gray.length / 12000));
+            for (let i = 0; i < gray.length; i += step) {
+                sample.push(gray[i]);
+            }
+            sample.sort((a, b) => a - b);
+
+            const low = sample[Math.floor(sample.length * 0.04)] || 0;
+            const high = sample[Math.floor(sample.length * 0.96)] || 255;
+            const range = Math.max(1, high - low);
+
+            for (let i = 0; i < gray.length; i++) {
+                const v = ((gray[i] - low) * 255) / range;
+                gray[i] = Math.max(0, Math.min(255, Math.round(v)));
+            }
+        }
+
+        function getEdgeLevel() {
+            const raw = parseInt(edgeThresholdSlider.value, 10);
+            return Number.isFinite(raw) ? raw : 65;
+        }
+
+        function getVectorMode() {
+            const v = vectorModeSelect && vectorModeSelect.value;
+            return v === 'lineart' || v === 'hatch' ? v : 'photo';
+        }
+
+        // The two sliders mean different things in each mode
+        const VECTOR_PARAMS = {
+            hatch:   [{ label: '濃さ', min: 0, max: 100, value: 50, fmt: v => v },
+                      { label: '線の間隔', min: 5, max: 20, value: 10, fmt: v => (v / 10).toFixed(1) + ' mm' }],
+            photo:   [{ label: '線の量', min: 0, max: 100, value: 50, fmt: v => v },
+                      { label: '短い線を省く', min: 5, max: 60, value: 15, fmt: v => (v / 10).toFixed(1) + ' mm' }],
+            lineart: [{ label: '線の拾いやすさ', min: 0, max: 100, value: 50, fmt: v => v },
+                      { label: '短い線を省く', min: 5, max: 60, value: 10, fmt: v => (v / 10).toFixed(1) + ' mm' }]
+        };
+        let vectorParamMode = 'photo';
+        let photoRotation = 0;      // degrees clockwise: 0, 90, 180, 270
+        function rotatePhoto() {
+            // only the photo now in preview; once confirmed the lines are the
+            // drawing (it may have been changed or cleared) and stay as they are
+            if (!(activeVectorSource === 'photo' && isLowResPreviewActive && photoSourceImage)) return;
+            photoRotation = (photoRotation + 90) % 360;
+            document.getElementById('rotateValue').textContent = `${photoRotation}°`;
+            scheduleLowResPreviewRefresh();
+        }
+        function getVectorParam1() { return parseInt(edgeThresholdSlider.value, 10) || 0; }
+        function getVectorParam2() { return parseInt(minPathLengthSlider.value, 10) || 1; }
+        function showVectorParams() {
+            const ps = VECTOR_PARAMS[getVectorMode()];
+            document.getElementById('vecParam1Label').textContent = ps[0].label;
+            document.getElementById('vecParam2Label').textContent = ps[1].label;
+            edgeThresholdValue.textContent = ps[0].fmt(getVectorParam1());
+            minPathLengthValue.textContent = ps[1].fmt(getVectorParam2());
+        }
+        function switchVectorParams() {
+            // keep each mode's own slider values
+            const old = VECTOR_PARAMS[vectorParamMode];
+            old[0].value = getVectorParam1(); old[1].value = getVectorParam2();
+            vectorParamMode = getVectorMode();
+            const ps = VECTOR_PARAMS[vectorParamMode];
+            for (const [slider, q] of [[edgeThresholdSlider, ps[0]], [minPathLengthSlider, ps[1]]]) {
+                slider.min = q.min; slider.max = q.max; slider.value = q.value;
+            }
+            showVectorParams();
+        }
+
+        function getMinPathLength() {
+            return parseInt(minPathLengthSlider.value, 10) || 18;
+        }
+
+        function getVectorizeSizeText() {
+            const sourceW = cameraPreview.videoWidth || 1280;
+            const sourceH = cameraPreview.videoHeight || 720;
+            const liveW = Math.max(minVectorWidthPx, Math.min(sourceW, Math.round(sourceW * liveVectorDownscale)));
+            const liveH = Math.max(1, Math.round((liveW * sourceH) / sourceW));
+            return `${liveW}×${liveH}（ライブ） / ${sourceW}×${sourceH}（高解像度）`;
+        }
+
+        function getPolylineLength(path) {
+            let len = 0;
+            for (let i = 1; i < path.length; i++) {
+                const a = path[i - 1];
+                const b = path[i];
+                len += Math.hypot(b.x - a.x, b.y - a.y);
+            }
+            return len;
+        }
+
+        function updateCameraInfoText(trackSettings = null) {
+            const settings = trackSettings || (cameraStream && cameraStream.getVideoTracks()[0]
+                ? cameraStream.getVideoTracks()[0].getSettings()
+                : {});
+            const w = settings.width || cameraPreview.videoWidth || 0;
+            const h = settings.height || cameraPreview.videoHeight || 0;
+            const lens = cameraFacingMode === 'environment' ? 'アウト' : 'イン';
+            const edge = getEdgeLevel();
+            const minPath = getMinPathLength();
+            const mode = { hatch: '写真・濃淡', photo: '写真・輪郭', lineart: '線画' }[getVectorMode()];
+            cameraInfo.textContent = `カメラ ${lens}: ${w}×${h} | ${mode} | ベクトル: ${getVectorizeSizeText()} | 感度 ${edge} | 最小 ${minPath}`;
+        }
+
+        function simplifyPath(points, epsilon) {
+            if (points.length < 3) return points;
+
+            function perpendicularDistance(point, start, end) {
+                const dx = end.x - start.x;
+                const dy = end.y - start.y;
+                if (dx === 0 && dy === 0) {
+                    const px = point.x - start.x;
+                    const py = point.y - start.y;
+                    return Math.sqrt(px * px + py * py);
+                }
+                const t = ((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy);
+                const clampedT = Math.max(0, Math.min(1, t));
+                const projX = start.x + clampedT * dx;
+                const projY = start.y + clampedT * dy;
+                const distX = point.x - projX;
+                const distY = point.y - projY;
+                return Math.sqrt(distX * distX + distY * distY);
+            }
+
+            function rdp(segment) {
+                if (segment.length < 3) return segment;
+
+                let maxDistance = 0;
+                let index = 0;
+                const start = segment[0];
+                const end = segment[segment.length - 1];
+
+                for (let i = 1; i < segment.length - 1; i++) {
+                    const distance = perpendicularDistance(segment[i], start, end);
+                    if (distance > maxDistance) {
+                        maxDistance = distance;
+                        index = i;
+                    }
+                }
+
+                if (maxDistance <= epsilon) {
+                    return [start, end];
+                }
+
+                const left = rdp(segment.slice(0, index + 1));
+                const right = rdp(segment.slice(index));
+                return left.slice(0, -1).concat(right);
+            }
+
+            return rdp(points);
+        }
+
+        function undoLastStroke() {
+            if (!ensureVectorConfirmedForAction()) return;
+            if (drawingPaths.length > 0) {
+                drawingPaths.pop();
+                redrawCanvas();
+                showStatus('最後のストロークを取り消しました', 'success');
+            }
+        }
+        
+        function endSession() {
+            if (confirm('セッションを終了しますか？未保存データは失われます。')) {
+                clearCanvas();
+                showStatus('セッションを終了しました', 'success');
+            }
+        }
+        
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            drawPathsOnCanvas(templatePaths, '#64748b');
+            drawPathsOnCanvas(drawingPaths, '#000000');
+        }
+
+        function drawPathsOnCanvas(paths, strokeStyle) {
+            ctx.save();
+            ctx.strokeStyle = strokeStyle;
+            for (const path of paths) {
+                if (path.length < 2) continue;
+                
+                ctx.beginPath();
+                ctx.moveTo(path[0].x, path[0].y);
+                
+                for (let i = 1; i < path.length; i++) {
+                    ctx.lineTo(path[i].x, path[i].y);
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+        
+        // pochitron2's drawing area (the card): X 0.7..78.7, Y 3.0..53.35 mm,
+        // as tools/card/plotlib.py
+        const BED = { x0: 0.7, y0: 3.0, width: 78.0, height: 50.35 };
+
+        function canvasToPlotterCoords(canvasX, canvasY) {
+            const plotterX = BED.x0 + (canvasX / canvasWidth) * BED.width;
+            const plotterY = BED.y0 + ((canvasHeight - canvasY) / canvasHeight) * BED.height;
+            
+            return {
+                x: Math.max(BED.x0, Math.min(plotterX, BED.x0 + BED.width)),
+                y: Math.max(BED.y0, Math.min(plotterY, BED.y0 + BED.height))
+            };
+        }
+        
+        function plotterToCanvasCoords(plotterX, plotterY) {
+            const canvasX = ((plotterX - BED.x0) / BED.width) * canvasWidth;
+            const canvasY = canvasHeight - ((plotterY - BED.y0) / BED.height) * canvasHeight;
+            
+            return { x: canvasX, y: canvasY };
+        }
+        
+        // Pen paths for the G-code: plotter mm, points closer than
+        // PEN_MIN_STEP_MM dropped, then ordered nearest-first (each path may
+        // be drawn either way round) so the pen-up travel stays short.
+        const PEN_MIN_STEP_MM = 0.05;
+        const PEN_JOIN_MM = 0.15;   // closer than this: no pen lift between lines
+        function planPenPaths(canvasPaths) {
+            const items = [];
+            for (const cp of canvasPaths) {
+                if (!cp || cp.length === 0) continue;
+                const pts = [];
+                for (const q of cp) {
+                    const m = canvasToPlotterCoords(q.x, q.y);
+                    const last = pts[pts.length - 1];
+                    if (!last || Math.hypot(m.x - last.x, m.y - last.y) >= PEN_MIN_STEP_MM) pts.push(m);
+                }
+                const lastIn = canvasToPlotterCoords(cp[cp.length - 1].x, cp[cp.length - 1].y);
+                const tail = pts[pts.length - 1];
+                if (pts.length > 1 && (tail.x !== lastIn.x || tail.y !== lastIn.y)) pts[pts.length - 1] = lastIn;
+                if (pts.length === 1) pts.push({ x: pts[0].x, y: pts[0].y }); // a dot
+                const closed = pts.length > 3 && Math.hypot(pts[0].x - tail.x, pts[0].y - tail.y) <= PEN_JOIN_MM;
+                items.push({ pts, closed });
+            }
+            const used = new Uint8Array(items.length);
+            const out = [];
+            let cx = BED.x0, cy = BED.y0 + BED.height;   // after G28 the pen is near the top-left
+            let travelMm = 0, drawMm = 0;
+            for (let n = 0; n < items.length; n++) {
+                let best = -1, bestD = Infinity, bestRev = false, bestRot = 0;
+                for (let i = 0; i < items.length; i++) {
+                    if (used[i]) continue;
+                    const pts = items[i].pts;
+                    if (items[i].closed) {
+                        // a loop can start at any of its points
+                        for (let k = 0; k < pts.length - 1; k++) {
+                            const d = Math.hypot(pts[k].x - cx, pts[k].y - cy);
+                            if (d < bestD) { bestD = d; best = i; bestRev = false; bestRot = k; }
+                        }
+                        continue;
+                    }
+                    const a = pts[0], b = pts[pts.length - 1];
+                    const da = Math.hypot(a.x - cx, a.y - cy), db = Math.hypot(b.x - cx, b.y - cy);
+                    if (da < bestD) { bestD = da; best = i; bestRev = false; bestRot = 0; }
+                    if (db < bestD) { bestD = db; best = i; bestRev = true; bestRot = 0; }
+                }
+                used[best] = 1;
+                let pts = items[best].pts;
+                if (items[best].closed && bestRot > 0) {
+                    const ring = pts.slice(0, -1);
+                    pts = ring.slice(bestRot).concat(ring.slice(0, bestRot), [ring[bestRot]]);
+                } else if (bestRev) {
+                    pts = pts.slice().reverse();
+                }
+                travelMm += bestD;
+                for (let k = 1; k < pts.length; k++) drawMm += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y);
+                out.push(pts);
+                cx = pts[pts.length - 1].x; cy = pts[pts.length - 1].y;
+            }
+            return { paths: out, travelMm, drawMm };
+        }
+
+        function generateGCode() {
+            const outputPaths = templatePaths.concat(drawingPaths);
+            if (outputPaths.length === 0) {
+                showStatus('描画データがありません', 'warning');
+                return false;
+            }
+            
+            gcodeLines = [];
+            const speed = document.getElementById('speedSlider').value;               // drawing
+            const travelSpeed = document.getElementById('travelSpeedSlider').value;   // pen up
+            
+            // GCode header
+            gcodeLines.push(
+                '; Generated by Pen Plotter App - iPad',
+                '; ' + new Date().toLocaleString(),
+                'G28 ; Home all axes',
+                'G90 ; Absolute positioning',
+                'G21 ; Units in millimeters',
+                'M5 ; Pen up',
+                ''
+            );
+            
+            // Draw paths (mm, ordered to keep pen-up travel short)
+            const plan = planPenPaths(outputPaths);
+            let penDown = false, x = null, y = null;
+            const fmt = v => v.toFixed(2);
+            for (const path of plan.paths) {
+                const p0 = path[0];
+                if (penDown && Math.hypot(p0.x - x, p0.y - y) <= PEN_JOIN_MM) {
+                    // next line starts where this one ended: keep the pen down
+                    gcodeLines.push(`G1 X${fmt(p0.x)} Y${fmt(p0.y)}`);
+                } else {
+                    if (penDown) gcodeLines.push('M5');
+                    gcodeLines.push(`G0 X${fmt(p0.x)} Y${fmt(p0.y)} F${travelSpeed}`);
+                    gcodeLines.push('M3');
+                    gcodeLines.push(`G1 F${speed}`);
+                    penDown = true;
+                }
+                for (let i = 1; i < path.length; i++) {
+                    gcodeLines.push(`G1 X${fmt(path[i].x)} Y${fmt(path[i].y)}`);
+                }
+                x = path[path.length - 1].x; y = path[path.length - 1].y;
+            }
+            if (penDown) gcodeLines.push('M5');
+            gcodeLines.splice(4, 0, `; ${plan.paths.length} lines, draw ${plan.drawMm.toFixed(0)} mm, travel ${plan.travelMm.toFixed(0)} mm`);
+            gcodeLines.push('');
+
+            // GCode footer
+            gcodeLines.push(
+                'M5 ; Pen up',
+                'M02 ; End of program',
+                '' 
+            );
+            
+            return true;
+        }
+        
+        let pendingSave = null;
+        let currentDirectoryRoot = null;
+        let gcodeSortDirection = 'asc';
+        let gcodeBrowserMode = 'load';
+
+        function createTimestampedGCodeFilename() {
+            const now = new Date();
+            const pad = value => String(value).padStart(2, '0');
+            return `plot_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}.gcode`;
+        }
+
+        function getFilenameFromPath(path) {
+            return path.split('/').filter(Boolean).pop() || createTimestampedGCodeFilename();
+        }
+
+        function saveGCode() {
+            if (!ensureVectorConfirmedForAction()) return;
+            if (!generateGCode()) return;
+
+            const content = gcodeLines.join('\n');
+            const filename = loadedGCodeFilename || createTimestampedGCodeFilename();
+
+            pendingSave = { filename, content };
+            gcodeBrowserTitle.textContent = 'G-codeを保存';
+            gcodeLocalActionButton.textContent = 'この端末に保存';
+            gcodeLocalActionButton.onclick = saveGCodeLocally;
+            gcodeSortControls.style.display = 'none';
+            gcodeBrowserOverlay.classList.add('show');
+            gcodeFileList.replaceChildren();
+
+            const saveToPrinterButton = document.createElement('button');
+            saveToPrinterButton.type = 'button';
+            saveToPrinterButton.className = 'gcode-file-item';
+            const title = document.createElement('span');
+            title.className = 'gcode-file-name';
+            title.textContent = '端末のG-CODE FILESに保存';
+            const detail = document.createElement('span');
+            detail.className = 'gcode-file-meta';
+            detail.textContent = filename;
+            saveToPrinterButton.append(title, detail);
+            saveToPrinterButton.addEventListener('click', saveGCodeToPrinter);
+            gcodeFileList.appendChild(saveToPrinterButton);
+        }
+
+        function saveGCodeLocally() {
+            if (!pendingSave) return;
+            const { filename, content } = pendingSave;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            loadedGCodeFilename = filename;
+            closeGCodeBrowser();
+            showStatus(`GCodeを保存しました (${gcodeLines.length}行)`, 'success');
+        }
+
+        async function saveGCodeToPrinter() {
+            if (!pendingSave) return;
+            const { filename, content } = pendingSave;
+            showGCodeBrowserMessage(`${filename} を端末に保存中...`);
+            try {
+                const success = await uploadGCodeToSD(filename, content);
+                if (!success) throw new Error('Moonrakerが保存を受け付けませんでした');
+                loadedGCodeFilename = filename;
+                closeGCodeBrowser();
+                showStatus(`${filename} をG-CODE FILESに保存しました`, 'success');
+            } catch (error) {
+                showGCodeBrowserMessage(`保存に失敗しました: ${error.message}`);
+            }
+        }
+        
+        async function loadGCode() {
+            if (!ensureVectorConfirmedForAction()) return;
+            await openGCodeBrowser('load');
+        }
+
+        async function openGCodeBrowser(mode) {
+            pendingSave = null;
+            gcodeBrowserMode = mode === 'template' ? 'template' : 'load';
+            gcodeBrowserTitle.textContent = gcodeBrowserMode === 'template'
+                ? 'テンプレートG-codeを選択'
+                : 'G-codeをよみこみ';
+            gcodeLocalActionButton.textContent = 'この端末';
+            gcodeLocalActionButton.onclick = chooseLocalGCode;
+            gcodeSortControls.style.display = 'flex';
+            gcodeBrowserOverlay.classList.add('show');
+            showGCodeBrowserMessage('端末のG-codeを取得中...');
+
+            const host = document.getElementById('klipperHost').value;
+            const port = document.getElementById('klipperPort').value;
+
+            try {
+                currentDirectoryRoot = await fetchGCodeDirectory(host, port, '');
+                renderGCodeDirectoryRoot();
+            } catch (error) {
+                showGCodeBrowserMessage(`一覧を取得できませんでした: ${error.message}`);
+            }
+        }
+
+        function closeGCodeBrowser() {
+            gcodeBrowserOverlay.classList.remove('show');
+        }
+
+        function chooseLocalGCode() {
+            closeGCodeBrowser();
+            const input = document.getElementById(
+                gcodeBrowserMode === 'template' ? 'templateFileInput' : 'fileInput'
+            );
+            input.value = '';
+            input.click();
+        }
+
+        function showGCodeBrowserMessage(message) {
+            gcodeFileList.replaceChildren();
+            const element = document.createElement('div');
+            element.className = 'gcode-file-message';
+            element.textContent = message;
+            gcodeFileList.appendChild(element);
+        }
+
+        async function fetchGCodeDirectory(host, port, relativePath) {
+            const moonrakerPath = relativePath ? `gcodes/${relativePath}` : 'gcodes';
+            const query = `path=${encodeURIComponent(moonrakerPath)}&extended=true`;
+            let response = await fetchWithTimeout(
+                `http://${host}:${port}/server/files/directory?${query}`,
+                { method: 'GET' },
+                CONNECTION_TIMEOUT_MS
+            );
+            if (response.status === 404) {
+                // ESP32Klipper (pochitron2) knows it as server.files.get_directory
+                response = await fetchWithTimeout(
+                    `http://${host}:${port}/server/files/get_directory?${query}`,
+                    { method: 'GET' },
+                    CONNECTION_TIMEOUT_MS
+                );
+            }
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            return data.result || data;
+        }
+
+        function renderGCodeDirectoryRoot() {
+            gcodeFileList.replaceChildren();
+            const dirs = (currentDirectoryRoot?.dirs || [])
+                .filter(dir => !(dir.dirname || getFilenameFromPath(dir.path || '')).startsWith('.'));
+            const files = (currentDirectoryRoot?.files || [])
+                .filter(file => {
+                    const name = file.filename || getFilenameFromPath(file.path || '');
+                    return !name.startsWith('.') && /\.(gcode|gco|g)$/i.test(name);
+                });
+            if (dirs.length === 0 && files.length === 0) {
+                showGCodeBrowserMessage('端末にG-codeファイルがありません');
+                return;
+            }
+            appendDirectoryItems(gcodeFileList, dirs, files, '', 0);
+        }
+
+        function setGCodeSortDirection(direction) {
+            gcodeSortDirection = direction === 'desc' ? 'desc' : 'asc';
+            gcodeSortAsc.classList.toggle('active', gcodeSortDirection === 'asc');
+            gcodeSortDesc.classList.toggle('active', gcodeSortDirection === 'desc');
+            renderGCodeDirectoryRoot();
+        }
+
+        function compareGCodeNames(nameA, nameB) {
+            const result = nameA.localeCompare(nameB, 'ja', {
+                numeric: true,
+                sensitivity: 'base'
+            });
+            return gcodeSortDirection === 'asc' ? result : -result;
+        }
+
+        function appendDirectoryItems(container, dirs, files, relativePath, depth) {
+            const sortedDirs = [...dirs].sort((a, b) =>
+                compareGCodeNames(a.dirname || a.path || '', b.dirname || b.path || '')
+            );
+            for (const dir of sortedDirs) {
+                const folderName = dir.dirname || getFilenameFromPath(dir.path || '');
+                const folderPath = relativePath ? `${relativePath}/${folderName}` : folderName;
+                const folder = document.createElement('div');
+                folder.className = 'gcode-folder';
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'gcode-folder-toggle';
+                toggle.textContent = folderName;
+                toggle.style.paddingLeft = `${12 + depth * 24}px`;
+                toggle.setAttribute('aria-expanded', 'false');
+                const contents = document.createElement('div');
+                contents.className = 'gcode-folder-contents';
+                contents.style.display = 'none';
+                toggle.onclick = async () => {
+                    const isOpening = contents.style.display === 'none';
+                    if (!isOpening) {
+                        contents.style.display = 'none';
+                        folder.classList.remove('open');
+                        toggle.setAttribute('aria-expanded', 'false');
+                        return;
+                    }
+
+                    contents.style.display = 'block';
+                    folder.classList.add('open');
+                    toggle.setAttribute('aria-expanded', 'true');
+                    if (contents.dataset.loaded === 'true') return;
+
+                    contents.textContent = '読み込み中...';
+                    try {
+                        const host = document.getElementById('klipperHost').value;
+                        const port = document.getElementById('klipperPort').value;
+                        const directory = await fetchGCodeDirectory(host, port, folderPath);
+                        const childDirs = (directory.dirs || [])
+                            .filter(dir => !(dir.dirname || getFilenameFromPath(dir.path || '')).startsWith('.'));
+                        const childFiles = (directory.files || [])
+                            .filter(file => {
+                                const name = file.filename || getFilenameFromPath(file.path || '');
+                                return !name.startsWith('.') && /\.(gcode|gco|g)$/i.test(name);
+                            });
+                        contents.replaceChildren();
+                        if (childDirs.length === 0 && childFiles.length === 0) {
+                            contents.textContent = 'G-codeファイルがありません';
+                        } else {
+                            appendDirectoryItems(contents, childDirs, childFiles, folderPath, depth + 1);
+                        }
+                        contents.dataset.loaded = 'true';
+                    } catch (error) {
+                        contents.textContent = `取得に失敗しました: ${error.message}`;
+                    }
+                };
+                folder.append(toggle, contents);
+                container.appendChild(folder);
+            }
+
+            const sortedFiles = [...files].sort((a, b) => {
+                const nameA = getFilenameFromPath(a.path || a.filename || '');
+                const nameB = getFilenameFromPath(b.path || b.filename || '');
+                return compareGCodeNames(nameA, nameB);
+            });
+            for (const file of sortedFiles) {
+                const fileName = file.filename || getFilenameFromPath(file.path || '');
+                const path = relativePath ? `${relativePath}/${fileName}` : fileName;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'gcode-file-item';
+
+                const name = document.createElement('span');
+                name.className = 'gcode-file-name';
+                name.textContent = `${depth > 0 ? '└  ' : ''}${fileName}`;
+                button.style.paddingLeft = `${12 + depth * 24}px`;
+
+                const meta = document.createElement('span');
+                meta.className = 'gcode-file-meta';
+                const modified = file.modified
+                    ? new Date(file.modified * 1000).toLocaleString()
+                    : '更新日時不明';
+                meta.textContent = `${modified} ・ ${formatFileSize(file.size || 0)}`;
+
+                button.append(name, meta);
+                button.addEventListener('click', () => loadServerGCode(path));
+                container.appendChild(button);
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function encodeGCodePath(path) {
+            return path.split('/').map(part => encodeURIComponent(part)).join('/');
+        }
+
+        async function loadServerGCode(path) {
+            showGCodeBrowserMessage(`${path} を読み込み中...`);
+            const host = document.getElementById('klipperHost').value;
+            const port = document.getElementById('klipperPort').value;
+            const url = `http://${host}:${port}/server/files/gcodes/${encodeGCodePath(path)}`;
+
+            try {
+                const result = await downloadTextWithProgressTimeout(url);
+                if (result.status < 200 || result.status >= 300) {
+                    throw new Error(`HTTP ${result.status}`);
+                }
+                if (gcodeBrowserMode === 'template') {
+                    setTemplateGCode(getFilenameFromPath(path), result.text);
+                    closeGCodeBrowser();
+                    return;
+                }
+                parseGCodeToPaths(result.text.split('\n'));
+                loadedGCodeFilename = getFilenameFromPath(path);
+                setToolMode('pencil');
+                redrawCanvas();
+                closeGCodeBrowser();
+                showStatus(`${path} をロードしました (${drawingPaths.length}パス)`, 'success');
+            } catch (error) {
+                showGCodeBrowserMessage(`読み込みに失敗しました: ${error.message}`);
+            }
+        }
+        
+        function handleFileLoad(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    parseGCodeToPaths(content.split('\n'));
+                    loadedGCodeFilename = file.name;
+                    setToolMode('pencil');
+                    redrawCanvas();
+                    showStatus(`GCodeをロードしました (${drawingPaths.length}パス)`, 'success');
+                } catch (error) {
+                    showStatus('GCodeの読み込みに失敗しました', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        function parseGCodeToPaths(lines) {
+            drawingPaths = parseGCodeLines(lines);
+        }
+
+        function parseGCodeLines(lines) {
+            const parsedPaths = [];
+            let currentPath = [];
+            let penDown = false;
+            let currentX = 0, currentY = 0;
+            
+            for (const line of lines) {
+                const cleanLine = line.trim().toUpperCase();
+                
+                if (!cleanLine || cleanLine.startsWith(';')) continue;
+                
+                if (cleanLine.includes('M3') || cleanLine.includes('M03')) {
+                    if (!penDown) {
+                        penDown = true;
+                        if (currentPath.length > 0) {
+                            parsedPaths.push(currentPath);
+                        }
+                        currentPath = [];
+                        const canvasCoords = plotterToCanvasCoords(currentX, currentY);
+                        currentPath.push({
+                            x: Math.max(0, Math.min(canvasCoords.x, canvasWidth)),
+                            y: Math.max(0, Math.min(canvasCoords.y, canvasHeight))
+                        });
+                    }
+                } else if (cleanLine.includes('M5') || cleanLine.includes('M05')) {
+                    if (penDown) {
+                        penDown = false;
+                        if (currentPath.length > 0) {
+                            parsedPaths.push(currentPath);
+                            currentPath = [];
+                        }
+                    }
+                } else if (cleanLine.startsWith('G0') || cleanLine.startsWith('G1') || 
+                          cleanLine.startsWith('G00') || cleanLine.startsWith('G01')) {
+                    const coords = parseCoordinates(cleanLine);
+                    
+                    if (coords.x !== null) currentX = coords.x;
+                    if (coords.y !== null) currentY = coords.y;
+                    
+                    if (penDown && (coords.x !== null || coords.y !== null)) {
+                        const canvasCoords = plotterToCanvasCoords(currentX, currentY);
+                        currentPath.push({
+                            x: Math.max(0, Math.min(canvasCoords.x, canvasWidth)),
+                            y: Math.max(0, Math.min(canvasCoords.y, canvasHeight))
+                        });
+                    }
+                }
+            }
+            
+            if (currentPath.length > 0) {
+                parsedPaths.push(currentPath);
+            }
+            return parsedPaths;
+        }
+        
+        function parseCoordinates(line) {
+            const xMatch = line.match(/X([-+]?\d*\.?\d+)/);
+            const yMatch = line.match(/Y([-+]?\d*\.?\d+)/);
+            
+            return {
+                x: xMatch ? parseFloat(xMatch[1]) : null,
+                y: yMatch ? parseFloat(yMatch[1]) : null
+            };
+        }
+        
+        const CONNECTION_TIMEOUT_MS = 10000;
+        const UPLOAD_IDLE_TIMEOUT_MS = 60000;
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = CONNECTION_TIMEOUT_MS) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+            try {
+                return await fetch(url, {
+                    ...options,
+                    signal: controller.signal
+                });
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    throw new Error(`通信が${Math.round(timeoutMs / 1000)}秒以内に完了しませんでした`);
+                }
+                throw error;
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        function uploadWithProgressTimeout(url, formData) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                let finished = false;
+                let idleTimeoutId = null;
+                let timeoutMessage = '';
+
+                const clearTimers = () => {
+                    clearTimeout(startTimeoutId);
+                    if (idleTimeoutId !== null) clearTimeout(idleTimeoutId);
+                };
+
+                const finish = (callback, value) => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimers();
+                    callback(value);
+                };
+
+                const resetIdleTimeout = () => {
+                    clearTimeout(startTimeoutId);
+                    if (idleTimeoutId !== null) clearTimeout(idleTimeoutId);
+                    idleTimeoutId = setTimeout(() => {
+                        timeoutMessage = '通信の進捗が60秒間なかったため中断しました';
+                        xhr.abort();
+                    }, UPLOAD_IDLE_TIMEOUT_MS);
+                };
+
+                const startTimeoutId = setTimeout(() => {
+                    timeoutMessage = '通信を10秒以内に開始できませんでした';
+                    xhr.abort();
+                }, CONNECTION_TIMEOUT_MS);
+
+                xhr.open('POST', url, true);
+                xhr.upload.onprogress = resetIdleTimeout;
+                xhr.onprogress = resetIdleTimeout;
+                xhr.onreadystatechange = () => {
+                    if (xhr.readyState >= XMLHttpRequest.HEADERS_RECEIVED) resetIdleTimeout();
+                };
+                xhr.onload = () => finish(resolve, xhr.status);
+                xhr.onerror = () => finish(reject, new Error('アップロード中に通信エラーが発生しました'));
+                xhr.onabort = () => finish(reject, new Error(timeoutMessage || 'アップロードが中断されました'));
+                xhr.send(formData);
+            });
+        }
+
+        function downloadTextWithProgressTimeout(url) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                let finished = false;
+                let idleTimeoutId = null;
+                let timeoutMessage = '';
+
+                const clearTimers = () => {
+                    clearTimeout(startTimeoutId);
+                    if (idleTimeoutId !== null) clearTimeout(idleTimeoutId);
+                };
+                const finish = (callback, value) => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimers();
+                    callback(value);
+                };
+                const resetIdleTimeout = () => {
+                    clearTimeout(startTimeoutId);
+                    if (idleTimeoutId !== null) clearTimeout(idleTimeoutId);
+                    idleTimeoutId = setTimeout(() => {
+                        timeoutMessage = '通信の進捗が60秒間なかったため中断しました';
+                        xhr.abort();
+                    }, UPLOAD_IDLE_TIMEOUT_MS);
+                };
+                const startTimeoutId = setTimeout(() => {
+                    timeoutMessage = '通信を10秒以内に開始できませんでした';
+                    xhr.abort();
+                }, CONNECTION_TIMEOUT_MS);
+
+                xhr.open('GET', url, true);
+                xhr.onprogress = resetIdleTimeout;
+                xhr.onreadystatechange = () => {
+                    if (xhr.readyState >= XMLHttpRequest.HEADERS_RECEIVED) resetIdleTimeout();
+                };
+                xhr.onload = () => finish(resolve, { status: xhr.status, text: xhr.responseText });
+                xhr.onerror = () => finish(reject, new Error('読み込み中に通信エラーが発生しました'));
+                xhr.onabort = () => finish(reject, new Error(timeoutMessage || '読み込みが中断されました'));
+                xhr.send();
+            });
+        }
+
+        async function testConnection() {
+            const host = document.getElementById('klipperHost').value;
+            const port = document.getElementById('klipperPort').value;
+            const statusElement = document.getElementById('connectionStatus');
+            connectionTestResult.classList.remove('success', 'error');
+            connectionTestResult.textContent = '接続確認中...';
+            
+            try {
+                const response = await fetchWithTimeout(`http://${host}:${port}/printer/info`, {
+                    method: 'GET'
+                }, CONNECTION_TIMEOUT_MS);
+                
+                if (response.ok) {
+                    await response.json();
+                    statusElement.classList.add('connected');
+                    connectionTestResult.classList.add('success');
+                    connectionTestResult.textContent = '接続成功';
+                    showStatus('Klipperに接続しました', 'success');
+                } else {
+                    statusElement.classList.remove('connected');
+                    connectionTestResult.classList.add('error');
+                    connectionTestResult.textContent = `接続失敗 (HTTP ${response.status})`;
+                    showStatus(`接続エラー: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                statusElement.classList.remove('connected');
+                connectionTestResult.classList.add('error');
+                connectionTestResult.textContent = '接続失敗 (通信エラー)';
+                showStatus('接続に失敗しました', 'error');
+            }
+        }
+        
+        async function executePlot() {
+            if (!ensureVectorConfirmedForAction()) return;
+            if (!generateGCode()) return;
+            
+            if (!confirm('プロットを開始しますか？')) return;
+            openProgressOverlay('プロット実行中...', '準備中...', '0%');
+            
+            try {
+                updateProgressOverlay('GCodeをアップロード中...', '25%');
+                
+                const filename = loadedGCodeFilename || createTimestampedGCodeFilename();
+                // a file this app made for the plot is removed from the plotter
+                // when the plot is over; a file loaded from the plotter is kept
+                const temporary = !loadedGCodeFilename;
+                const content = gcodeLines.join('\n');
+                
+                const uploadSuccess = await uploadGCodeToSD(filename, content);
+                if (!uploadSuccess) {
+                    throw new Error('GCodeのアップロードに失敗しました');
+                }
+                
+                updateProgressOverlay('印刷開始中...', '75%');
+                
+                const printSuccess = await startPrintJob(filename);
+                if (!printSuccess) {
+                    throw new Error('印刷開始に失敗しました');
+                }
+                
+                updateProgressOverlay('完了', '100%');
+                if (temporary) deleteWhenPlotEnds(filename);
+                
+                setTimeout(() => {
+                    closeProgressOverlay();
+                    showStatus('プロットを開始しました', 'success');
+                }, 1000);
+                
+            } catch (error) {
+                closeProgressOverlay();
+                showStatus(`エラー: ${error.message}`, 'error');
+            }
+        }
+        
+        async function uploadGCodeToSD(filename, content) {
+            const host = document.getElementById('klipperHost').value;
+            const port = document.getElementById('klipperPort').value;
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', new Blob([content], { type: 'text/plain' }), filename);
+                formData.append('root', 'gcodes');
+                
+                const status = await uploadWithProgressTimeout(
+                    `http://${host}:${port}/server/files/upload`,
+                    formData
+                );
+                
+                return status === 201;
+            } catch (error) {
+                throw error;
+            }
+        }
+        
+        // Watch print_stats; when the plot of filename is over (complete,
+        // cancelled, error, or another file started), delete filename from
+        // the plotter.  Polls every 3 s while this page is open; network
+        // errors (the iPad asleep) are retried.
+        function deleteWhenPlotEnds(filename) {
+            let seenRunning = false, misses = 0;
+            const poll = async () => {
+                const host = document.getElementById('klipperHost').value;
+                const port = document.getElementById('klipperPort').value;
+                let ps = null;
+                try {
+                    const r = await fetchWithTimeout(`http://${host}:${port}/printer/objects/query?print_stats`,
+                                                     { method: 'GET' }, CONNECTION_TIMEOUT_MS);
+                    ps = (await r.json()).result.status.print_stats;
+                } catch (e) {
+                    if (++misses < 200) setTimeout(poll, 3000);
+                    return;
+                }
+                const ours = ps.filename === filename;
+                const running = ours && (ps.state === 'printing' || ps.state === 'paused');
+                if (running) seenRunning = true;
+                const over = (ours && ['complete', 'cancelled', 'error'].includes(ps.state))
+                             || (seenRunning && !running);
+                if (!over) { setTimeout(poll, 3000); return; }
+                if (await deleteServerGCode(filename)) {
+                    showStatus(`${filename} を本体から削除しました`, 'success');
+                }
+            };
+            setTimeout(poll, 3000);
+        }
+
+        async function deleteServerGCode(filename) {
+            const host = document.getElementById('klipperHost').value;
+            const port = document.getElementById('klipperPort').value;
+            try {
+                // Moonraker: DELETE /server/files/gcodes/<file>
+                let r = await fetchWithTimeout(`http://${host}:${port}/server/files/gcodes/${encodeGCodePath(filename)}`,
+                                               { method: 'DELETE' }, CONNECTION_TIMEOUT_MS);
+                if (r.status === 404 || r.status === 405) {
+                    // ESP32Klipper (pochitron2): server.files.delete_file
+                    r = await fetchWithTimeout(`http://${host}:${port}/server/files/delete_file?path=${encodeURIComponent('gcodes/' + filename)}`,
+                                               { method: 'POST' }, CONNECTION_TIMEOUT_MS);
+                }
+                return r.ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function startPrintJob(filename) {
+            const host = document.getElementById('klipperHost').value;
+            const port = document.getElementById('klipperPort').value;
+            
+            try {
+                const response = await fetchWithTimeout(`http://${host}:${port}/printer/print/start?filename=${encodeURIComponent(filename)}`, {
+                    method: "POST"
+                }, CONNECTION_TIMEOUT_MS);
+                
+                const resultText = await response.text(); if (!response.ok) alert(`Moonraker ${response.status}: ${resultText}`); return response.ok;
+            } catch (error) {
+                throw error;
+            }
+        }
+        
+        function showStatus(message, type = 'info') {
+            const statusElement = document.getElementById('statusMessage');
+            statusElement.textContent = message;
+            statusElement.className = `status show ${type}`;
+            
+            setTimeout(() => {
+                statusElement.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
