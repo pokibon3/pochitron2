@@ -29,6 +29,10 @@ Positronベースのペンプロッタです。
 
 パーツリスト（印刷部品・購入品・ねじ）、11 の組立工程、配線、ファームウェアの書き込みまでを載せています。元の文書は [pochitron2_assembly_manual.md](penplotter/manual/pochitron2_assembly_manual.md) で、`build_manual.py` で PDF にします。
 
+部品表（BOM）：[penplotter/manual/pochitron2_bom.xlsx](penplotter/manual/pochitron2_bom.xlsx)
+
+マニュアルのパーツリストから作った Excel です。印刷部品・購入品・ねじ／ナット／ワッシャの数量と、ねじごとの使う場所を載せています。`build_bom.py` で作り直せます。
+
 ## iPad で描く（描画アプリ）
 
 [tools/penplot.html](tools/penplot.html) は、iPad の Safari で絵を描いてそのまま pochitron2 に描かせるアプリです（[PenPlotterApp](https://github.com/pokibon3/PenPlotterApp) の描画アプリ（Fraxinus0pen 用）を pochitron2 用に直したもの。iPad mini 6 の横向きに合わせた画面）。
