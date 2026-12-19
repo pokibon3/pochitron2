@@ -1,14 +1,14 @@
-# pochitron2 v7 要求仕様（ペンプロッター専用）
+# pochitron2 v7 要求仕様（ペンプロッタ専用）
 
 これまでの指示を箇条書きにまとめたもの。後から変わった指示は、最終的な内容だけを残している。
 新しい要求は該当する章に追加し、懸念や確認事項は末尾の「注意事項」に日付を付けて追記する。
 
 ## 1. 全体・進め方
-- positron ライクな小型 3D プリンター（ペンプロッターとしても使う）
+- positron ライクな小型 3D プリンター（ペンプロッタとしても使う）
 - `parts/` の STEP を部品として使い、SolidCraft で組み立てる
 - バージョンごとにフォルダを分ける（`vN/` の中に組立図・`parts_sc/`・`stl/`・`img/`・`old/`）
 - v6 は v5 のコピーで、Z 軸を追加したもの。BODY_MID などの変更は v6 側だけで行い、v5 は触らない
-- v7 は v6 のコピーで、ペンプロッター専用。Z 軸一式を外し、背面に Head_Stand ＋ Head_Arm（`parts/pochitron_ARM.step` の Head_Arm を流用）を付ける
+- v7 は v6 のコピーで、ペンプロッタ専用。Z 軸一式を外し、背面に Head_Stand ＋ Head_Arm（`parts/pochitron_ARM.step` の Head_Arm を流用）を付ける
 - BODY_MID5・BODY_TOP4 はできるだけ v6（3D プリンター）と共通にする
 - 部品の形態（例：板をトレイにする）を勝手に変えない。曖昧なときは先に聞く
 - 回答は日本語で行う。モデル化の結果は図にしてチャットに表示する
@@ -113,7 +113,7 @@
 - Head_Arm（元の step のまま流用）
   - 後端を八角形の背面 y −65 にそろえる（元の step と同じ、スタンド上面の奥行き 20 の中央に M3）
   - 下面 z 61.6、M3 2 本は (±10, −55)
-- Pen_Head（`parts_sc/Pen_Head.sc`）：作者の旧作ペンプロッター Fraxinus（[PenPlotter](https://github.com/pokibon3/PenPlotter)）のペンヘッド Pen-head 01 を流用。データは `parts/Fraxinus0pen_whl.step`（中間 STEP は `parts/step_src/Pen_Head_Fraxinus.step`）
+- Pen_Head（`parts_sc/Pen_Head.sc`）：作者の旧作ペンプロッタ Fraxinus（[PenPlotter](https://github.com/pokibon3/PenPlotter)）のペンヘッド Pen-head 01 を流用。データは `parts/Fraxinus0pen_whl.step`（中間 STEP は `parts/step_src/Pen_Head_Fraxinus.step`）
   - 使う部品：holder pen1 r4、holder pen2（head-wire_1）、ソレノイド ZHO-0420S-05A4、MGN7C＋R40 レール、spring、4C_Pen、ねじ・ナット類
   - 外した部品：holder mgn9c（MGN9C キャリッジ用）、holder mgn9c 2（STEP の部品名は holder head-wire）、およびそれらを止める BCB3-8 ×4・BCB3-10 ×2・ナット ×2
     - Head_Arm の前面（y −6）は holder mgn9c 2 の前面と同じ M3 タップ 4 個（x ±13、z 77.6 / 103.6、26×26）を持ち、この 2 部品の代わりになる
