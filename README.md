@@ -21,6 +21,7 @@ Positronベースのペンプロッタです。
 | --- | --- |
 | [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper) | 本体のファームウェア。Klipper のホストを ESP32 に移植したもの（Moonraker/Mainsail 対応） |
 | [ESP32KlipperRemocon](https://github.com/pokibon3/ESP32KlipperRemocon) | ESP32Klipper 用のリモコン。WiFi で本体に接続し、CYD などのタッチパネル付きボードや M5StickS3 から操作する。CYD 用ケースの設計データも収録 |
+| [PenPlotterApp](https://github.com/pokibon3/PenPlotterApp) | ペンプロッター Fraxinus0pen 用のソフト。iPad の描画アプリ `penplot.html`（pochitron2 の [tools/penplot.html](tools/penplot.html) の元）、Klipper の設定、reTerminal のサービス |
 
 ## 組立マニュアル
 
