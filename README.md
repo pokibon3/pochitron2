@@ -21,7 +21,7 @@ Positronベースのペンプロッタです。
 | --- | --- |
 | [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper) | 本体のファームウェア。Klipper のホストを ESP32 に移植したもの（Moonraker/Mainsail 対応） |
 | [ESP32KlipperRemocon](https://github.com/pokibon3/ESP32KlipperRemocon) | ESP32Klipper 用のリモコン。WiFi で本体に接続し、CYD などのタッチパネル付きボードや M5StickS3 から操作する。CYD 用ケースの設計データも収録 |
-| [PenPlotterApp](https://github.com/pokibon3/PenPlotterApp) | ペンプロッター Fraxinus0pen 用のソフト。iPad の描画アプリ `penplot.html`（pochitron2 の [tools/penplot.html](tools/penplot.html) の元）、Klipper の設定、reTerminal のサービス |
+| [PenPlotterApp](https://github.com/pokibon3/PenPlotterApp) | ペンプロッター Fraxinus0pen 用のソフト。iPad の描画アプリ `penplot.html`（pochitron2 用の版も `web/pochitron2/` にある。使い方は [「pochitron2 版」](https://github.com/pokibon3/PenPlotterApp#pochitron2-版)）、Klipper の設定、reTerminal のサービス |
 
 ## 組立マニュアル
 
@@ -42,7 +42,6 @@ Positronベースのペンプロッタです。
 | [klipper/](klipper/) | Klipper の設定 `printer.cfg`（Raspberry Pi の Klipper で動かしていたころのもの） |
 | [gcodes/](gcodes/) | pochitron2 用の G-code（名刺、クリスマスカード、3DBenchy、ベルト、組立図、テスト用 `test/`）。描ける範囲 X 0.7〜78.7、Y 3〜53.35 mm に合わせてある |
 | [tools/card/](tools/card/) | 名刺やカードの G-code を作るスクリプト（`mkpochi.py`：pochitron2 の名刺、`mkcard.py`：秋葉原ロボット部の名刺、`mkxmas.py`：クリスマスカード、`mkopenforce.py`：秘密結社オープンフォースの名刺、`gcode_preview.py`：SVG で確認） |
-| [tools/](tools/) | `penplot.html`：iPad の描画アプリ、`upload_www.py`：それを本体に置く（使い方は [PenPlotterApp の「pochitron2 版」](https://github.com/pokibon3/PenPlotterApp#pochitron2-版)） |
 | [parts/](parts/) | 元になった STEP などの部品データ |
 | [doc/](doc/) | 参考資料（SKR Pico のマニュアル、ソレノイドドライバの回路図など） |
 | [archive/](archive/) | 旧版 v2〜v5 |
