@@ -1,6 +1,6 @@
 # pochitron2
 
-3Dプリンター Positron をベースにした小型のペンプロッターです。
+3Dプリンター Positron をベースにした小型のペンプロッタです。
 カードサイズのテーブルを CoreXY で前後左右に動かして描画します。ボディは 130mm 角の八角形で、ペンは定位置に固定し、ソレノイドで上げ下げします。
 
 <p align="center">
@@ -21,7 +21,7 @@
 | --- | --- |
 | [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper) | 本体のファームウェア。Klipper のホスト部分を ESP32 に移植したもので、Moonraker / Mainsail に対応 |
 | [ESP32KlipperRemocon](https://github.com/pokibon3/ESP32KlipperRemocon) | ESP32Klipper 用のリモコン。WiFi で本体に接続し、CYD などのタッチパネル付きボードや M5StickS3 から操作できる。CYD 用ケースの設計データも収録 |
-| [PenPlotterApp](https://github.com/pokibon3/PenPlotterApp) | ペンプロッター Fraxinus0pen 用のソフトウェア（iPad 用描画アプリ `penplot.html`、Klipper の設定、reTerminal のサービス）。pochitron2 用の描画アプリも `web/pochitron2/` に収録（使い方は[「pochitron2 版」](https://github.com/pokibon3/PenPlotterApp#pochitron2-版)を参照） |
+| [PenPlotterApp](https://github.com/pokibon3/PenPlotterApp) | ペンプロッタ Fraxinus0pen 用のソフトウェア（iPad 用描画アプリ `penplot.html`、Klipper の設定、reTerminal のサービス）。pochitron2 用の描画アプリも `web/pochitron2/` に収録（使い方は[「pochitron2 版」](https://github.com/pokibon3/PenPlotterApp#pochitron2-版)を参照） |
 
 ## 組立マニュアル
 
@@ -39,7 +39,7 @@
 
 | フォルダ | 内容 |
 | --- | --- |
-| [penplotter/](penplotter/) | 現行版（ペンプロッター専用）。組立図 `pochitron2_v7.sc`、部品データ `parts_sc/`、印刷用データ `stl/`、図 `img/`、マニュアル `manual/`、要求仕様 `REQUIREMENTS.md` |
+| [penplotter/](penplotter/) | 現行版（ペンプロッタ専用）。組立図 `pochitron2_v7.sc`、部品データ `parts_sc/`、印刷用データ `stl/`、図 `img/`、マニュアル `manual/`、要求仕様 `REQUIREMENTS.md` |
 | [3dp/](3dp/) | 3Dプリンター版（Z軸付き、v6）。**開発中** |
 | [klipper/](klipper/) | Klipper の設定ファイル `printer.cfg`（Raspberry Pi 上の Klipper で動かしていた頃のもの） |
 | [gcodes/](gcodes/) | pochitron2 用の G-code（名刺、クリスマスカード、3DBenchy、ベルト、組立図、テスト用の `test/`）。描画範囲 X 0.7〜78.7mm、Y 3〜53.35mm に合わせて作成 |
