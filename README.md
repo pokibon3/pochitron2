@@ -42,8 +42,8 @@
 | [penplotter/](penplotter/) | 現行版（ペンプロッタ専用）。組立図 `pochitron2_v7.sc`、部品データ `parts_sc/`、印刷用データ `stl/`、図 `img/`、マニュアル `manual/`、要求仕様 `REQUIREMENTS.md` |
 | [3dp/](3dp/) | 3Dプリンター版（Z軸付き、v6）。**開発中** |
 | [klipper/](klipper/) | Klipper の設定ファイル `printer.cfg`（Raspberry Pi 上の Klipper で動かしていた頃のもの） |
-| [gcodes/](gcodes/) | pochitron2 用の G-code（名刺、クリスマスカード、3DBenchy、2DUnchy、ベルト、組立図、らせんと正方形の試し描き、テスト用の `test/`、本体から取ったバックアップ `backup_20261220/`）。描画範囲 X 0.7〜78.7mm、Y 3〜53.35mm に合わせて作成 |
-| [tools/card/](tools/card/) | 名刺やカードの G-code を生成するスクリプト（`mkpochi.py`：pochitron2 の名刺、`mkcard.py`：秋葉原ロボット部の名刺、`mkxmas.py`：クリスマスカード、`mkopenforce.py`：秘密結社オープンフォースの名刺、`gcode_preview.py`：SVG でプレビュー） |
+| [gcodes/](gcodes/) | pochitron2 用の G-code（名刺、クリスマスカード、年賀状、3DBenchy、2DUnchy、ベルト、組立図、らせんと正方形の試し描き、テスト用の `test/`、本体から取ったバックアップ `backup_20261220/`）。描画範囲 X 0.7〜78.7mm、Y 3〜53.35mm に合わせて作成 |
+| [tools/card/](tools/card/) | 名刺やカードの G-code を生成するスクリプト（`mkpochi.py`：pochitron2 の名刺、`mkcard.py`：秋葉原ロボット部の名刺、`mkxmas.py`：クリスマスカード、`mknewyear.py`：年賀状（`tracelib.py`：イラストをなぞる処理）、`mkopenforce.py`：秘密結社オープンフォースの名刺、`gcode_preview.py`：SVG でプレビュー） |
 | [parts/](parts/) | 設計に使った STEP などの部品データ |
 | [doc/](doc/) | 参考資料（SKR Pico のマニュアル、ソレノイドドライバの回路図など） |
 | [archive/](archive/) | 旧版（v2〜v5） |
