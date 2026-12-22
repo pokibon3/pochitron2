@@ -394,7 +394,7 @@ AtomS3R を後で抜くときは、内側から押し出します。
 | MOTOR\_X（M RIGHT） | X（XH 4P） | 変換ケーブル → ZH 4P | 結線は「モーター変換ケーブル」 |
 | MOTOR\_Y（M LEFT） | Y（XH 4P） | 変換ケーブル → ZH 4P | 左右で交差する |
 | AtomS3R | Pi 端子（UART0） | Grove | 黄 G2 → IO1、白 G1 → IO0、黒 → GND。赤 5V は SS34 経由で 5V へ（カソードを AtomS3R 側） |
-| 印刷キー 1・2 | — | AtomS3R の G7・G8 | GND との間につなぐ |
+| 印刷キー 1（後ろ）・2（前） | — | AtomS3R の G7（印刷キー 1）・G8（印刷キー 2） | GND との間につなぐ |
 | ソレノイドドライバ | Laser（XH 3P） | J1（XH 3P） | 1 IO20、2 GND、3 12V。ソレノイドは J2 の 1 が ＋ |
 | ファン | FAN1（XH 2P） | BP5293-50 → ファン | 12V → VIN、−（IO17）→ GND、VOUT → ファン ＋ |
 
@@ -402,7 +402,7 @@ AtomS3R を後で抜くときは、内側から押し出します。
 
 1. AtomS3R の Grove ケーブルを SKR Pico の Pi 端子（UART0）につなぎます。黄（G2、TX）→ IO1（RX）、白（G1、RX）→ IO0（TX）、黒 → GND です。TX と RX は交差させます。
 2. 赤（5V）は、ショットキーバリアダイオード SS34 を通して SKR Pico の Pi 端子の 5V につなぎます。**アノード（帯のない側）を SKR Pico の 5V に、カソード（帯のある側）を AtomS3R の赤に** します。向きを逆にすると AtomS3R に電源が来ません。ダイオードは熱収縮チューブで覆います。AtomS3R に USB-C をつないだときに、SKR Pico 側へ電流が逆流しないようにするためです。
-3. 印刷キー 2 個は、AtomS3R の G7・G8 と GND の間につなぎます（内部プルアップ、押すと Low）。待機中に 1 秒長押しすると、その印刷キーに割り当てた G-code を印刷します。
+3. 印刷キー 1（後ろ）を AtomS3R の G7 に、印刷キー 2（前、AtomS3R 側）を G8 につなぎ、もう一方の端子を GND につなぎます（内部プルアップ、押すと Low）。待機中に 1 秒長押しすると、その印刷キーに割り当てた G-code を印刷します。
 
 ### モーター
 
@@ -525,7 +525,7 @@ ESP32Klipper の [Releases（skr-pico-klipper-29d4ec2）](https://github.com/pok
 - **画面が変わらないとき**：書き込みの後、リセットボタンを 1 回押します。
 - **WiFi**：初回は、書き込んだ後に画面に出る QR コードをスマホで読み、設定ページで WiFi を選んでパスワードを入れます。
 - **printer.cfg**：入っているのは ESP32Klipper の `config/atoms3r_printer.cfg` です。動かす前に、可動範囲、`rotation_distance`、モーター電流などを自分の機械に合わせて直します（Mainsail から編集できます）。
-- **印刷キーで印刷するファイル**：印刷キー（G7・G8）で印刷するファイルは、printer.cfg の `[gcode_macro _BUTTON]` で決めます。初期設定は G7 が `akbrobot_card.gcode`、G8 が `square.gcode` で、どちらも初回用のファイルに入っています。登録の変え方は、取扱説明書の「印刷キーの登録変更」にあります。
+- **印刷キーで印刷するファイル**：印刷キー 1・2 で印刷するファイルは、printer.cfg の `[gcode_macro _BUTTON]` で決めます。初期設定は印刷キー 1 が `akbrobot_card.gcode`、印刷キー 2 が `square.gcode` で、どちらも初回用のファイルに入っています。登録の変え方は、取扱説明書の「印刷キーの登録変更」にあります。
 
 ## 手順 11：BASE\_BOTTOM を付けて仕上げる
 

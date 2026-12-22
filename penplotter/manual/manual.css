@@ -42,6 +42,7 @@ nav.toc li a .p { order: 2; min-width: 2em; text-align: right; }
   figure { margin: 0.6em 0; }
   img[aria-label="全体配線図"], img[aria-label^="ソレノイドドライバ"], img[aria-label^="各部の名前"] { max-height: 170mm; width: 100%; height: auto; }
   .photo-row figure img { max-height: 48mm; }
+  img[aria-label^="各部の名称"] { max-height: 120mm; width: 100%; height: auto; }
   table { break-inside: auto; }
   thead { display: table-header-group; }
 }
