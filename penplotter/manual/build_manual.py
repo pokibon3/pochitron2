@@ -2,16 +2,21 @@
 """Build the PDF of the assembly manual from the Markdown source.
 
 Needs pandoc and Google Chrome. Run from anywhere:
-    python3 penplotter/manual/build_manual.py
+    python3 penplotter/manual/build_manual.py          # the assembly manual
+    python3 penplotter/manual/build_manual.py user     # the user manual
 """
-import html as H, json, os, re, subprocess, tempfile
+import html as H, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "pochitron2_assembly_manual.md")
-BASE = os.path.join(HERE, "pochitron2_assembly_manual")
+MANUALS = {                       # name on the command line: (file name, title)
+    "assembly": ("pochitron2_assembly_manual", "pochitron2 組立マニュアル"),
+    "user": ("pochitron2_user_manual", "pochitron2 取扱説明書"),
+}
+NAME, TITLE = MANUALS[sys.argv[1] if len(sys.argv) > 1 else "assembly"]
+SRC = os.path.join(HERE, NAME + ".md")
+BASE = os.path.join(HERE, NAME)
 CSS = os.path.join(HERE, "manual.css")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-TITLE = "pochitron2 組立マニュアル"
 AUTHOR = "Kimiwo@pokibon"
 PDFTOTEXT = "/opt/homebrew/bin/pdftotext"
 COVER_MARK = "</section>"

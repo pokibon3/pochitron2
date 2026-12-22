@@ -35,6 +35,12 @@
 
 マニュアルの部品リストをもとにした Excel ファイルです。印刷部品・購入品・ねじ／ナット／ワッシャの数量と、各ねじの使用箇所をまとめています。`build_bom.py` で再生成できます。
 
+## 取扱説明書
+
+[penplotter/manual/pochitron2_user_manual.pdf](penplotter/manual/pochitron2_user_manual.pdf)
+
+電源の入れ方、WiFi の設定、カードの入れ方、キー・Mainsail・iPad からの描き方、G-code の作り方、困ったときの対処を掲載しています。原稿は [pochitron2_user_manual.md](penplotter/manual/pochitron2_user_manual.md) で、`build_manual.py user` で PDF に変換します。
+
 ## フォルダ構成
 
 | フォルダ | 内容 |
