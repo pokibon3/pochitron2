@@ -454,38 +454,78 @@ SKR Pico の Laser 端子（IO20）の信号で、AO3400 がソレノイドを�
 
 ## 手順 10：ファームウェアを書き込む
 
-配線が終わったら、BASE\_BOTTOM を付ける前に SKR Pico と AtomS3R にファームウェアを書き込みます。SKR Pico の BOOT ボタンと USB-C には、下から手が届きます。AtomS3R のファームウェアは ESP32Klipper（[github.com/pokibon3/ESP32Klipper](https://github.com/pokibon3/ESP32Klipper)）です。AtomS3R が Klipper のホストになり、SKR Pico を UART で動かします。Raspberry Pi は要りません。
+配線が終わったら、BASE\_BOTTOM を付ける前に SKR Pico と AtomS3R にファームウェアを書き込みます。どちらもビルド済みのファイルを書き込むだけで、ビルドの環境は要りません。SKR Pico の Boot ピン、USB Power ピン、USB-C には、下から手が届きます。AtomS3R のファームウェアは ESP32Klipper（[github.com/pokibon3/ESP32Klipper](https://github.com/pokibon3/ESP32Klipper)）です。AtomS3R が Klipper のホストになり、SKR Pico を UART で動かします。Raspberry Pi は要りません。
 
 **SKR Pico（Klipper 本家の MCU ファーム）**
 
-1. Klipper のソースで `make menuconfig` を開き、次のように設定して `make` します。
+ESP32Klipper の [Releases（skr-pico-klipper-29d4ec2）](https://github.com/pokibon3/ESP32Klipper/releases/tag/skr-pico-klipper-29d4ec2) から `klipper.uf2` をダウンロードします（UART0 の GPIO1/GPIO0、250000 baud、ブートローダなしでビルドしたもの）。PC とは USB でつなぎます。Mac も Windows も、追加のソフトやドライバは要りません。
 
-   | 項目 | 設定 |
-   | --- | --- |
-   | Micro-controller Architecture | Raspberry Pi RP2040 |
-   | Bootloader offset | No bootloader |
-   | Communication interface | UART0 の GPIO1/GPIO0 |
-   | Baud rate | 250000 |
+1. 12V の電源を切った状態で、SKR Pico の USB Power ピン（USB-C の横、2 ピン）と Boot ピン（2 ピン）にジャンパを挿します。USB Power のジャンパが無いと、USB から SKR Pico に電源が入りません。
+2. SKR Pico の USB-C を PC につなぎ、Reset ボタンを押します。書き込みモードで起動します。
+3. PC に現れる `RPI-RP2` ドライブ（Mac は Finder、Windows はエクスプローラー）へ `klipper.uf2` をコピーします。SKR Pico は自動で再起動します。Boot のジャンパが挿さったままなので、ドライブはいったん消えてからまた現れます。また現れれば書き込みは終わりです。
+4. USB ケーブルを抜き、Boot と USB Power のジャンパを外します。
 
-2. SKR Pico の BOOT ボタンを押しながらリセットし、PC に出る RPI-RP2 ドライブに `out/klipper.uf2` をコピーします。
+ピンとボタンの位置は、SKR Pico の説明書（`doc/BTT SKR Pico V1.0 Instruction Manual.pdf`）の「Firmware update method」の写真にあります。
 
 **AtomS3R（ESP32Klipper）**
 
-ESP-IDF v5.4.2 と Klipper 本家のソース（`third_party/klipper`）、Mainsail のリリース zip（`build/mainsail` に展開）を用意し、AtomS3R を USB-C で PC につないで書き込みます。printer.cfg は `config/atoms3r_printer.cfg` を使います。
+1. ESP32Klipper の [Releases（v1.1.1）](https://github.com/pokibon3/ESP32Klipper/releases/tag/v1.1.1) の「Assets」から、どちらかを「ダウンロード」フォルダに保存します。
 
-```sh
-. ~/esp/esp-idf-v5.4.2/export.sh
-python3 tools/make_plotter_fs.py --config config/atoms3r_printer.cfg \
-    --gcode <pochitron2>/gcodes/card_opt.gcode --gcode <pochitron2>/gcodes/card_opt_mama.gcode
-cd apps/plotter
-idf.py -B ../../build/plotter_atoms3r -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.atoms3r" set-target esp32s3
-idf.py -B ../../build/plotter_atoms3r menuconfig  # WiFi、キーで印刷するファイル
-PLOTTER_FLASH_FS=1 idf.py -B ../../build/plotter_atoms3r -p /dev/cu.usbmodemXXXX flash
-```
+   | ファイル | 用途 |
+   | --- | --- |
+   | `esp32klipper-v1.1.1-atoms3r-full.bin` | **初回用**。ファーム、Mainsail、printer.cfg、G-code の例を全部含む。**本体の WiFi 設定とファイルは消える** |
+   | `esp32klipper-v1.1.1-atoms3r-app.bin` | **更新用**。ファームだけ。本体の設定とファイルは残る |
 
-- `PLOTTER_FLASH_FS=1` を付けると、ファームと一緒に内蔵ストレージ（Mainsail、printer.cfg、G-code）も書き込みます。2 回目からは `app-flash` でファームだけ書き込めます。
-- WiFi は後からスマホで設定できます（つながらないと画面に設定用の QR コードが出ます）。
-- キースイッチ（G7・G8）で印刷するファイルは、menuconfig か printer.cfg の `[gcode_macro _BUTTON]` で決めます既定は `card_opt.gcode` と `card_opt_mama.gcode` で、このリポジトリの `gcodes/` にあります（`<pochitron2>` はこのリポジトリの場所）。
+2. 書き込みツールの esptool を入れます（最初の 1 回だけ）。
+
+   **Mac**（ターミナル）
+
+   ```sh
+   xcode-select --install      # Python 3 が入る。「already installed」と出たらそのまま次へ
+   python3 -m venv ~/esptool   # esptool 専用の環境を作る
+   ~/esptool/bin/python -m pip install esptool
+   ```
+
+   **Windows 10 / 11**（PowerShell）。`winget` の後、PowerShell を開き直してから 2 行目を実行します。
+
+   ```powershell
+   winget install Python.Python.3.13
+   py -m pip install esptool
+   ```
+
+3. AtomS3R を USB ケーブル（充電専用でないもの）で PC につなぎ、ポートを調べます。複数あるときは、抜き差しして増減するものが AtomS3R です。
+   - **Mac**：`ls /dev/cu.usbmodem*` で出た名前
+   - **Windows**：デバイスマネージャーの「ポート (COM と LPT)」にある「USB シリアル デバイス (COM3)」などの番号
+
+4. 書き込みます。`/dev/cu.usbmodemXXXX` と `COM3` は、調べたポートに置き換えます。
+
+   **Mac**
+
+   ```sh
+   cd ~/Downloads
+   # 初回
+   ~/esptool/bin/python -m esptool --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x0 esp32klipper-v1.1.1-atoms3r-full.bin
+   # 更新
+   ~/esptool/bin/python -m esptool --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x10000 esp32klipper-v1.1.1-atoms3r-app.bin
+   ```
+
+   **Windows**
+
+   ```powershell
+   cd ~\Downloads
+   # 初回
+   py -m esptool --chip esp32s3 -p COM3 write_flash 0x0 esp32klipper-v1.1.1-atoms3r-full.bin
+   # 更新
+   py -m esptool --chip esp32s3 -p COM3 write_flash 0x10000 esp32klipper-v1.1.1-atoms3r-app.bin
+   ```
+
+   初回用と更新用では、書き込む位置（`0x0` と `0x10000`）が違います。`Hash of data verified.` と出れば成功です。
+
+- **つながらないとき**：AtomS3R のリセットボタンを、中の緑の LED が光るまで 2 秒ほど長押ししてから離し（書き込みモード）、もう一度実行します。ポートの名前が変わることがあるので、3 からやり直します。
+- **画面が変わらないとき**：書き込みの後、リセットボタンを 1 回押します。
+- **WiFi**：初回は、書き込んだ後に画面に出る QR コードをスマホで読み、設定ページで WiFi を選んでパスワードを入れます。
+- **printer.cfg**：入っているのは ESP32Klipper の `config/atoms3r_printer.cfg` です。動かす前に、可動範囲、`rotation_distance`、モーター電流などを自分の機械に合わせて直します（Mainsail から編集できます）。
+- **キーで印刷するファイル**：キースイッチ（G7・G8）で印刷するファイルは、printer.cfg の `[gcode_macro _BUTTON]` で決めます。既定は `card_opt.gcode` と `card_opt_mama.gcode` で、このリポジトリの `gcodes/` にあります。本体に無ければ Mainsail からアップロードします。
 
 ## 手順 11：BASE\_BOTTOM を付けて仕上げる
 
