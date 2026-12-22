@@ -16,6 +16,8 @@ pre { background: #f4f4f4; padding: 0.6em; font-size: 0.85em; }
 table { max-width: 100%; }
 td, th { word-break: break-word; }
 figure { margin: 1em 0; text-align: center; }
+.photo-row { display: flex; gap: 0.6em; justify-content: center; align-items: flex-end; break-inside: avoid; }
+.photo-row figure { margin: 0; }
 figcaption { font-size: 0.9em; color: #555; }
 img { max-width: 100%; }
 nav.toc { margin: 1.5em 0; }
@@ -39,6 +41,7 @@ nav.toc li a .p { order: 2; min-width: 2em; text-align: right; }
   table { width: 100%; font-size: 9pt; }
   figure { margin: 0.6em 0; }
   img[aria-label="全体配線図"], img[aria-label^="ソレノイドドライバ"], img[aria-label^="各部の名前"] { max-height: 170mm; width: 100%; height: auto; }
+  .photo-row figure img { max-height: 48mm; }
   table { break-inside: auto; }
   thead { display: table-header-group; }
 }

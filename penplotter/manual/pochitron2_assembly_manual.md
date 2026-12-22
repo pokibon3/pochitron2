@@ -442,6 +442,16 @@ SKR Pico の Laser 端子（IO20）の信号で、AO3400 がソレノイドを�
 
 ![ソレノイドドライバの回路図](../../doc/solenoid_driver.png)
 
+組み上げた基板です。ユニバーサル基板の上に DC-DC モジュールを重ねて載せています。
+
+::: {.photo-row}
+![部品面（上から）](../img/solenoid_driver1.JPG)
+
+![斜めから](../img/solenoid_driver2.JPG)
+
+![はんだ面](../img/solenoid_driver3.JPG)
+:::
+
 ## 手順 10：ファームウェアを書き込む
 
 配線が終わったら、BASE\_BOTTOM を付ける前に SKR Pico と AtomS3R にファームウェアを書き込みます。SKR Pico の BOOT ボタンと USB-C には、下から手が届きます。AtomS3R のファームウェアは ESP32Klipper（[github.com/pokibon3/ESP32Klipper](https://github.com/pokibon3/ESP32Klipper)）です。AtomS3R が Klipper のホストになり、SKR Pico を UART で動かします。Raspberry Pi は要りません。
