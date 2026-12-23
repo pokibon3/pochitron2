@@ -4,10 +4,15 @@
   python3 penplotter/manual/build_bom.py      # -> penplotter/manual/pochitron2_bom.xlsx
 
 パーツリストは pochitron2_assembly_manual.md の表がもと（数量はアセンブリの
-実体の数）。部品を変えたらマニュアルを直してから、これを作り直す。
+実体の数）。
+
+pochitron2_bom.xlsx には購入先・URL・価格などの手入力があり、作り直すと消える。
+そのため、ファイルがあるときは上書きせずに止まる。部品を変えたら xlsx を直接直す。
+手入力を捨てて作り直すときだけ --force を付ける。
 """
 import os
 import re
+import sys
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -100,6 +105,9 @@ def sheet(wb, title, note, header, rows, widths, qty_col, total_label=None):
     return ws
 
 
+if os.path.exists(OUT) and '--force' not in sys.argv[1:]:
+    sys.exit(f'{OUT} には手入力があるので上書きしません（作り直すなら --force）')
+
 wb = Workbook()
 wb.remove(wb.active)
 
@@ -120,6 +128,12 @@ for name, spec, n, step in tables('パーツリスト：購入品')[0][1:]:
 sheet(wb, '購入品', '数量はアセンブリに置いてある実体の数。「各」は仕様欄の部品それぞれの数。'
       'ねじ・ナット・ワッシャの内訳は「ねじ」シート。',
       ['No.', '部品', '型番・仕様', '個数', '', '使う工程'], bought, [6, 24, 80, 8, 5, 12], 4)
+
+# オプション（電池）：本体の個数には含めない
+option = [[i, a, s, qty(n), step] for i, (a, s, n, step)
+          in enumerate(tables('パーツリスト：オプション（電池で動かす）')[0][1:], 1)]
+sheet(wb, 'オプション（電池）', '充電器の代わりにモバイルバッテリーで動かすときの部品。ほかのシートの個数には含まない。',
+      ['No.', '部品', '型番・仕様', '個数', '使う工程'], option, [6, 24, 80, 8, 12], 4)
 
 # ねじ：購入数（合計は式）と使う場所
 t = tables('パーツリスト：購入品（ねじ・ナット・ワッシャ）')
