@@ -138,17 +138,16 @@ sheet(wb, 'オプション（電池）', '充電器の代わりにモバイル�
 # ねじ：購入数（合計は式）と使う場所
 t = tables('パーツリスト：購入品（ねじ・ナット・ワッシャ）')
 screws = [[i, a, qty(b)] for i, (a, b) in enumerate([r for r in t[0][1:] if '計' not in r[0]], 1)]
-ws = sheet(wb, 'ねじ', '購入数（ペンヘッドの分を含む）。予備を少し多めに用意すると安心。',
+ws = sheet(wb, 'ねじ', '購入数。予備を少し多めに用意すると安心。',
            ['No.', 'ねじ', '購入数'], screws, [6, 24, 10], 3, 'ねじ 計')
 nuts = [[i, a, qty(b)] for i, (a, b) in enumerate(t[1][1:], 1)]
 sheet(wb, 'ナット・ワッシャ', '購入数', ['No.', '品名', '購入数'], nuts, [6, 24, 10], 3)
 
 use = []
-for part, rows in (('本体', t[2][1:]), ('本体', t[3][1:]), ('ペンヘッド', t[4][1:])):
-    for a, b, c in rows:
-        use.append([len(use) + 1, part, a, qty(b), c])
+for a, b, c in t[2][1:] + t[3][1:]:
+    use.append([len(use) + 1, a, qty(b), c])
 sheet(wb, '使う場所', 'ワッシャは表に書いた場所以外には入れない。',
-      ['No.', '部位', 'ねじ・ナット・ワッシャ', '数', '使う場所（工程）'], use, [6, 12, 24, 6, 90], 4)
+      ['No.', 'ねじ・ナット・ワッシャ', '数', '使う場所（工程）'], use, [6, 24, 6, 100], 3)
 
 wb.save(OUT)
 print(OUT)
