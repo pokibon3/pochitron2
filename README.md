@@ -13,7 +13,7 @@
 - **XY機構**：Y軸は MGN12（100mm）、X軸は MGN9（120mm）。1本のベルトを2個のモーターで駆動
 - **ペンヘッド**：リニアガイド LWL7B とソレノイドでペンを上下
 - **制御**：AtomS3R ＋ BTT SKR Pico。ファームウェアは [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper)（Klipper のホスト部分を ESP32 に移植したもの）
-- **電源**：USB PD（デコイ基板で給電）
+- **電源**：USB PD（デコイ基板で給電）。オプションでモバイルバッテリー HIDISC HDDA-MBPD20W05TABK（購入先：ダイソー（DAISO））を底面に内蔵
 
 ## 関連リポジトリ
 
@@ -33,7 +33,7 @@
 
 [penplotter/manual/pochitron2_bom.xlsx](penplotter/manual/pochitron2_bom.xlsx)
 
-マニュアルの部品リストをもとにした Excel ファイルです。印刷部品・購入品・ねじ／ナット／ワッシャの数量と、各ねじの使用箇所をまとめています。`build_bom.py` で再生成できます。
+マニュアルの部品リストをもとにした Excel ファイルです。印刷部品・購入品・ねじ／ナット／ワッシャの数量と、各ねじの使用箇所をまとめています。購入先などを手入力しているので、`build_bom.py` は既存のファイルを上書きしません（`--force` で作り直すと手入力は消えます）。
 
 ## 取扱説明書
 
