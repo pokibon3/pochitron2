@@ -80,6 +80,3 @@ h1.cover-title { color: #2E3440; }
 .cover-specs span { border-color: #C9D1DD; color: #4C566A; background: #F5F7FA; }
 .cover-meta { color: #6B7385; border-top-color: #C9D1DD; }
 @media print { h3 { break-after: avoid; } }
-/* 購入数だけの表は、横幅いっぱいに広げない */
-.qty-table table { width: auto; min-width: 75mm; }
-@media print { .qty-table table { width: auto; } }
