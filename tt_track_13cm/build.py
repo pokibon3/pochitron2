@@ -124,11 +124,23 @@ def motor():
     f=35.5; m=box(-11,26,f-18.7,f,-11.22,11.22).union(box(26,37.2,f-17.85,f-.85,-11,11))
     m=m.union(cylY(10,0,20).rotate((0,0,0),(0,0,1),-90).translate((34,f-9.35,0)).intersect(box(37,54,f-16.9,f-1.8,-10,10)))
     m=m.union(cylY(2.7,f-26.4,f+7.7).intersect(box(-3,3,0,60,-1.85,1.85))).union(cylY(2,f,f+1.92,11.2)).union(box(-16,-11,f-11.85,f-6.85,-1,1))
+    for z in(-8.75,8.75): m=m.cut(cylY(1.5,0,60,20.1,z))   # 2.8 on the drawing, opened to 3 for the screws
     return m.translate((SX,0,0))
+# ---- hardware (nominal sizes); all on the +y side, axis along y, mirrored for the other side
+def screw(x,z,y,L,d): # M3 cap screw: head seat at y, shank towards d (+1/-1)
+    b=cylY(1.5,*sorted((y,y+d*L)),x,z).union(cylY(2.75,*sorted((y,y-d*3)),x,z))
+    return b.cut(cq.Workplane("XZ",origin=(x,y-d*1.2,z)).polygon(6,2.5/math.cos(math.pi/6)).extrude(d*3))
+def nut(x,z,y0,h): return cq.Workplane("XZ",origin=(x,y0,z)).polygon(6,5.5/math.cos(math.pi/6)).extrude(-h).cut(cylY(1.5,y0-1,y0+h+1,x,z))
+MIN=35.5-18.7             # inner face of the motor gearbox
+def hardware(): # group -> [(name, solid)]
+    return {"Drive":[q for i,z in enumerate((-8.75,8.75)) for q in((f"M3x25_motor{i+1}",screw(SX+20.1,z,37,25,-1)),(f"M3nut_motor{i+1}",nut(SX+20.1,z,MIN-2.4,2.4)))],
+     "Front_Wheel":[("M3x30_axle",screw(IX,0,34,30,1)),("M3nut_axle",nut(IX,0,37,2.4)),("M3locknut_axle",nut(IX,0,58,4))],
+     "Rollers":[(f"M3x25_roller{i+1}",screw(x,RZ,61,25,-1)) for i,x in enumerate(RX)]}
+def lego_pin(y): return cylZ(2.4,DECK-16,DECK,AMX+20,y).union(cylZ(3.0,AMZ-.8,AMZ+.8,AMX+20,y))
 def atom_motion(): # envelope: case, battery holder, Atom on top, switch
     z=0; x=AMX
     m=box(x,x+72,-12,12,z,z+10.4)
-    for y in(-8,8): m=m.cut(cylZ(4.85/2,z-1,z+20,x+20,y))
+    for y in(-8,8): m=m.cut(cylZ(4.85/2,z-1,z+20,x+20,y)).cut(cylZ(3.1,z-1,z+.8,x+20,y))
     m=m.union(box(x+24.5,x+68,-9.2,9.2,z+10.3,z+20.7)).union(box(x,x+24,-12,12,z+10.3,z+24)).union(box(x-3.4,x+.1,-2,2,z+2.5,z+6.8))
     return m.rotate((0,0,0),(1,0,0),180).translate((0,0,AMZ))
 if __name__=="__main__":
