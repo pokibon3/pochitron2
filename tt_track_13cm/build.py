@@ -4,7 +4,7 @@ from shapely.ops import unary_union
 from shapely import affinity
 # ---- parameters (mm)
 N=10; PE=12.6; PC=12.4; R=PE/(2*math.sin(math.pi/N)); AP=R*math.cos(math.pi/N)
-T=5.0; W=26; PIN=2.1; PIN_FREE=2.4; LUGH=4.0; SEAT=AP-T/2
+T=5.0; W=26; PIN=2.0; PIN_FREE=2.4; LUGH=4.0; SEAT=AP-T/2
 C=PE*6.5; SX=-41.0; IX=SX+C
 YI=37.0; YT=52.0
 def cylY(r,y0,y1,x=0,z=0): return cq.Workplane("XZ",origin=(x,y0,z)).circle(r).extrude(-(y1-y0))
