@@ -31,6 +31,19 @@ for f in np.linspace(0,36,37):
 env=unary_union([unary_union([a,b]) for a,b in zip(sw,sw)]).buffer(.3).simplify(.03)
 env=Polygon(env.exterior)
 rv=(SEAT-.1)/math.cos(math.pi/N)
+def spokes(r0,r1,n=5,w0=3.4,w1=4.6): # windows between n spokes, widening outwards
+    out=[]
+    for k in range(n):
+        a0,a1=[math.pi/n-math.asin(w/2/r) for w,r in((w0,r0),(w1,r1))]; c=2*math.pi*(k+.5)/n
+        p=[(r1*math.cos(c+t),r1*math.sin(c+t)) for t in np.linspace(-a1,a1,13)]+[(r0*math.cos(c+t),r0*math.sin(c+t)) for t in np.linspace(a0,-a0,9)]
+        out.append(Polygon(p).buffer(-.7).buffer(.7,quad_segs=4).simplify(.02))
+    return out
+def style(b,rad,r0,r1,r2,y0=30): # through windows r0-r1, 3.5 deep dish to r2 on the outer face, chamfered rim
+    for y,r in((y0,r1),(58.5,r2)):
+        for p in spokes(r0,r):
+            b=b.cut(cq.Workplane("XZ",origin=(0,y,0)).polyline(list(p.exterior.coords)[:-1]).close().extrude(-(63-y)))
+    rim=cq.Workplane("XY").polyline([(0,30),(rad+3,30),(rad+3,62-4.2),(rad-1.2,62),(0,62)]).close().revolve(360,(0,0,0),(0,1,0))
+    return b.intersect(rim)
 def body(): return cq.Workplane("XZ",origin=(0,42,0)).polygon(N,2*rv).extrude(-20)
 def sprocket(fit=(5.6,3.85)):
     b=body().union(cylY(6.5,37.6,42.1))
@@ -38,12 +51,16 @@ def sprocket(fit=(5.6,3.85)):
         p=affinity.rotate(env,k*36,origin=(0,0))
         b=b.cut(cq.Workplane("XZ",origin=(0,YT-4,0)).polyline(list(p.exterior.coords)[:-1]).close().extrude(-8))
     dd=cylY(fit[0]/2,37,46).intersect(box(-5,5,37,46,-fit[1]/2,fit[1]/2))
-    return b.cut(dd).cut(cylY(1.3,45,63)).cut(cylY(3.5,48,63))
-def wheel(rad,hub0,nut_floor,nr):
+    return style(b.cut(dd).cut(cylY(1.3,45,63)).cut(cylY(3.5,48,63)),rv,6.8,10.8,14.4)
+def wheel(rad,hub0,nut_floor,nr,kind=None):
     b=cylY(rad,42,62).union(cylY(4.6,hub0,42.1))
     d=LUGH+.6
     g=(cq.Workplane("XY").polyline([(rad+1,YT-2.3-d-1),(rad-d,YT-2.3),(rad-d,YT+2.3),(rad+1,YT+2.3+d+1)]).close().revolve(360,(0,0,0),(0,1,0)))
-    return b.cut(g).cut(cylY(1.7,hub0-1,nut_floor-.3 if nut_floor<60 else 63)).cut(cylY(nr,nut_floor,63))
+    b=b.cut(g).cut(cylY(1.7,hub0-1,nut_floor-.3 if nut_floor<60 else 63)).cut(cylY(nr,nut_floor,63))
+    if kind=="idler": return style(b,rad,6.8,10.6,14.4)
+    for k in range(6): # roller: rim holes
+        a=math.pi/3*k; b=b.cut(cylY(1.1,60,63,6.0*math.cos(a),6.0*math.sin(a)))
+    return b.faces(">Y").edges(cq.selectors.RadiusNthSelector(-1)).chamfer(.8)
 RR=9.0; RZ=-SEAT+RR; RX=(-10,10)
 # ---- pochitron2 mount: vehicle x = body +Y (AtomS3 face = front), vehicle y = body -X
 DECK=29.0; DECK_T=3.0     # octagon deck top = underside of BODY_BTM5_BATT; the body just sits on it
@@ -52,11 +69,18 @@ FLOOR=-15.0               # lower edge of the walls; open below, motors and Atom
 MX,MY=60.0,25.0           # body screw counterbores (+-25,+-60), 6.5 x 8, screw head fills the inner 3
 PIN_D,PIN_H,PIN_IN=6.0,4.5,10.0   # locating pins: diameter, height above the deck, depth in the deck
 # ---- M5 Atomic Motion Base (24 x 72 case, switch end at the rear)
-AMX=-16.0; AMH=4.2; AMZ=22.0   # rear end of the case, peg height, case bottom (hangs upside down, Atom facing the ground)
+AMX=-18.0; AMZ=DECK-8; LEGO_D=4.9   # rear end of the case; case back, hangs upside down (Atom facing the ground); LEGO hole for printing
 def cylZ(r,z0,z1,x=0,y=0): return cq.Workplane("XY",origin=(x,y,z0)).circle(r).extrude(z1-z0)
 def octa(z0,z1,inset=0): # the pochitron2 outline
     h=65-inset; k=OCT-inset*math.sqrt(2)-h
     return cq.Workplane("XY",origin=(0,0,z0)).polyline([(h,-k),(h,k),(k,h),(-k,h),(-h,k),(-h,-k),(-k,-h),(k,-h)]).close().extrude(z1-z0)
+FRONT=[(65,16),(42,-15)]            # side profile of the front end, x,z
+REAR=[(65,18),(61,1),(53,-15)]      # same for the rear (x negative); steeper, the motors end there
+FZ,RZ0=6.0,1.0                       # lower edge of the front / rear plate: parts pass below it
+def profile(d,y=70): # solid inside the end profiles, pulled in by d
+    f=[(x-d,z) for x,z in FRONT]; r=[(-x+d,z) for x,z in REAR]
+    p=[(65-d,60)]+f+[(f[-1][0],-30),(r[-1][0],-30)]+r[::-1]+[(-65+d,60)]
+    return cq.Workplane("XZ",origin=(0,y,0)).polyline(p).close().extrude(2*y)
 def chassis(): # printed upside down: the deck lies on the bed
     U=DECK-DECK_T
     b=octa(U,DECK)
@@ -75,18 +99,17 @@ def chassis(): # printed upside down: the deck lies on the bed
         for x in RX: w=w.cut(cylY(1.3,35.6 if x<2 else 34,42,x,RZ))
         if s<0: w=w.mirror("XZ")
         b=b.union(w)
-    b=b.union(octa(FLOOR,U+.01).cut(octa(FLOOR-1,U+1,2.5)).cut(box(-54,54,-70,70,-20,U+1)).cut(box(-70,70,-26,26,-20,U+1)))  # corners
+    ends=octa(FLOOR,U+.01).intersect(profile(0)).cut(octa(FLOOR-1,U+1,2.5).intersect(profile(2.9)))
+    ends=ends.intersect(box(50,65,-37,37,FZ,U+1).union(box(-65,-50,-37,37,RZ0,U+1)))
+    b=b.intersect(profile(0)).union(ends)
     for sx in(-1,1):
-        X=sorted((sx*62.5,sx*65))
-        b=b.union(box(*X,-35,35,FLOOR,FLOOR+4))               # cross bar
         for sy in(-1,1):
-            b=b.union(box(*X,*sorted((sy*11,sy*30)),FLOOR,U+.01))
-            b=b.union(box(*sorted((sx*55,sx*65)),sy*MY-5,sy*MY+5,DECK-PIN_IN-2,U+.01))
+            b=b.union(box(*sorted((sx*55,sx*65)),sy*MY-5,sy*MY+5,DECK-PIN_IN-2,U+.01).intersect(profile(0)))
             b=b.cut(cylZ(PIN_D/2+.05,DECK-PIN_IN,DECK+1,sx*MX,sy*MY))
-    b=b.cut(box(54,66,-8,8,U-1,DECK+1))                       # AtomS3 USB-C from below
-    b=b.union(box(AMX+14,AMX+26,-12,12,AMZ,U+.01))            # Atom Motion seats
-    for y in(-8,8): b=b.union(cylZ(2.3,AMZ-AMH,AMZ+.01,AMX+20,y))
-    b=b.union(box(45,55,-12,12,AMZ,U+.01)).cut(box(48,52,-13,13,AMZ+1.8,U))  # cable tie tunnel
+    b=b.cut(cq.Workplane("XY",origin=(59,0,0)).rect(8.6,13.5).extrude(DECK+1).edges("|Z").fillet(2))  # AtomS3 USB-C plug, straight down
+    b=b.union(box(AMX+12,AMX+28,-12,12,AMZ,U+.01)).union(box(AMX+61,AMX+71,-12,12,AMZ,U+.01))  # Atom Motion seats
+    for y in(-8,8):                                           # LEGO Technic holes, 8 mm deep like a beam
+        x=AMX+20; b=b.cut(cylZ(LEGO_D/2,AMZ-1,DECK+1,x,y)).cut(cylZ(3.1,AMZ-1,AMZ+.8,x,y)).cut(cylZ(3.1,DECK-.8,DECK+1,x,y))
     return b.intersect(octa(-20,60))
 def pin(): return cylZ(PIN_D/2,0,PIN_IN+PIN_H-.2).faces("<Z or >Z").chamfer(.8)
 def gauge():
@@ -109,7 +132,7 @@ def atom_motion(): # envelope: case, battery holder, Atom on top, switch
     m=m.union(box(x+24.5,x+68,-9.2,9.2,z+10.3,z+20.7)).union(box(x,x+24,-12,12,z+10.3,z+24)).union(box(x-3.4,x+.1,-2,2,z+2.5,z+6.8))
     return m.rotate((0,0,0),(1,0,0),180).translate((0,0,AMZ))
 if __name__=="__main__":
-    P=dict(link=link(),sprocket=sprocket(),idler=wheel(SEAT-.1,40.2,58,5.2),roller=wheel(RR,41.4,61,3.6),chassis=chassis(),pin=pin(),gauge=gauge(),motor=motor(),atom_motion=atom_motion())
+    P=dict(link=link(),sprocket=sprocket(),idler=wheel(SEAT-.1,40.2,58,5.2,"idler"),roller=wheel(RR,41.4,61,3.6),chassis=chassis(),pin=pin(),gauge=gauge(),motor=motor(),atom_motion=atom_motion())
     def mesh(s):
         v,f=s.val().tessellate(.03,.15); return trimesh.Trimesh([p.toTuple() for p in v],f)
     import pickle,os; os.makedirs("out",exist_ok=True)

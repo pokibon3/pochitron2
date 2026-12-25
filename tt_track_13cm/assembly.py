@@ -10,7 +10,7 @@ a.add(atom_motion(),name="atom_motion",color=C(.95,.75,.2))
 pts=chain(); n=len(pts)
 rx=lambda x,z:cq.Location(cq.Vector(x,0,z))
 turn=cq.Location(cq.Vector(SX,0,0),cq.Vector(0,1,0),18)
-one=[("sprocket",sprocket(),turn,C(.95,.45,.1)),("idler",wheel(SEAT-.1,40.2,58,5.2),rx(IX,0),C(.15,.55,.6)),("motor",motor(),rx(0,0),C(.95,.8,.1))]
+one=[("sprocket",sprocket(),turn,C(.95,.45,.1)),("idler",wheel(SEAT-.1,40.2,58,5.2,"idler"),rx(IX,0),C(.15,.55,.6)),("motor",motor(),rx(0,0),C(.95,.8,.1))]
 one+=[(f"roller{i}",wheel(RR,41.4,61,3.6),rx(x,RZ),C(.15,.55,.6)) for i,x in enumerate(RX)]
 L=link(); one+=[(f"link{i:02d}",L,loc(pts[i],pts[(i+1)%n]),C(.23,.25,.28)) for i in range(n)]
 for nm,s,l,c in one:
