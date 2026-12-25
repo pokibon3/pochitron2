@@ -123,10 +123,10 @@ def gauge():
         b=b.cut(h)
         for k in range(i+1): b=b.cut(cq.Workplane("XY",origin=(x-2.4+k*2.4,5.2,5)).circle(.7).extrude(2))
     return b
-def motor():
+def motor(turn=18): # turn: shaft angle, as the sprocket sits in the assembly
     f=35.5; m=box(-11,26,f-18.7,f,-11.22,11.22).union(box(26,37.2,f-17.85,f-.85,-11,11))
     m=m.union(cylY(10,0,20).rotate((0,0,0),(0,0,1),-90).translate((34,f-9.35,0)).intersect(box(37,54,f-16.9,f-1.8,-10,10)))
-    m=m.union(cylY(2.7,f-18.7-SHAFT,f+SHAFT).intersect(box(-3,3,0,60,-1.85,1.85))).union(cylY(2,f,f+1.92,11.2)).union(box(-16,-11,f-11.85,f-6.85,-1,1))
+    m=m.union(cylY(2.7,f-18.7-SHAFT,f+SHAFT).intersect(box(-3,3,0,60,-1.85,1.85)).rotate((0,0,0),(0,1,0),turn)).union(cylY(2,f,f+1.92,11.2)).union(box(-16,-11,f-11.85,f-6.85,-1,1))
     for z in(-8.75,8.75): m=m.cut(cylY(1.5,0,60,20.1,z))   # 2.8 on the drawing, opened to 3 for the screws
     m=m.cut(cylY(1.0,f+SHAFT-6,f+SHAFT+1))                 # screw hole in the shaft end, depth assumed
     return m.translate((SX,0,0))

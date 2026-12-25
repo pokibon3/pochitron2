@@ -48,7 +48,7 @@
 ## 検証の状態
 - 済: 全部品が閉じた形状、リンク0-60度の折れ、スプロケットへの出入り、組立状態の干渉。ガタは約1-2度
 - 未: 実際の印刷、組み立て、走行
-- check.py が出しても正常な HIT: `sprocket motor`(検証上、軸を回していない)、`links idler_max`(張り最大の位置だけの比較)、`battery btm`(電池模型の角が直角)、`M3x25_roller* chassis`(ボスにねじ込む山、8.8mm3)、`M3x30_axle idler`(突き破る0.3mmの薄膜、2.1mm3)
+- check.py が出しても正常な HIT: `links idler_max`(張り最大の位置だけの比較)、`battery btm`(電池模型の角が直角)、`M3x25_roller* chassis`(ボスにねじ込む山、8.8mm3)、`M3x30_axle idler`(突き破る0.3mmの薄膜、2.1mm3)
 - ねじ・ナット・レゴピンは build.py の hardware() / lego_pin()。レゴ穴のザグリ深さ0.8は仮定
 
 ## 次の候補
