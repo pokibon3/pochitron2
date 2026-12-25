@@ -4,7 +4,7 @@ from shapely.ops import unary_union
 from shapely import affinity
 # ---- parameters (mm)
 N=10; PE=12.6; PC=12.4; R=PE/(2*math.sin(math.pi/N)); AP=R*math.cos(math.pi/N)
-T=5.0; W=26; PIN=2.0; LUGH=4.0; SEAT=AP-T/2
+T=5.0; W=26; PIN=2.0; PIN_FREE=2.4; LUGH=4.0; SEAT=AP-T/2
 C=PE*6.5; SX=-41.0; IX=SX+C
 YI=37.0; YT=52.0
 def cylY(r,y0,y1,x=0,z=0): return cq.Workplane("XZ",origin=(x,y0,z)).circle(r).extrude(-(y1-y0))
@@ -21,7 +21,9 @@ def link():
     lug=(cq.Workplane("XY",origin=(m,0,r-.01)).rect(6.4,7).workplane(offset=LUGH+.01).rect(2.4,3.6).loft())
     b=b.union(lug)
     b=b.cut(box(m-1.5,m+1.5,-14,14,-r-1,-r+1))
-    b=b.cut(cylY(PIN/2,-14,14)).cut(cylY(PIN/2,-14,14,PC))
+    b=b.cut(cylY(PIN/2,-14,14))                               # outer knuckles hold the pin
+    for y0,y1,x in((-4.3,4.3,0),(-8.9,-4.5,PC),(4.5,8.9,PC)): # inner knuckles turn on it; +0.2 upwards for sagging
+        for dz in(0,.2): b=b.cut(cylY(PIN_FREE/2,y0,y1,x,dz))
     return b
 # ---- sprocket pocket = swept lug envelope
 lug2=Polygon([(-3.2,SEAT+.6),(-3.2,SEAT),(-1.2,SEAT-LUGH),(1.2,SEAT-LUGH),(3.2,SEAT),(3.2,SEAT+.6)])
