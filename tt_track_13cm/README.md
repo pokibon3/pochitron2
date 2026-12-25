@@ -17,6 +17,8 @@ pochitron2(130mm 角の8角形)を上に載せて走らせる台車。上面が�
 リンクはPETG推奨(PLAも可)。
 
 ## 買う物
+一覧表は [track_bom.xlsx](track_bom.xlsx)(印刷部品・購入品・ねじ・ナット)。
+
 - TTモーター(両軸・黄色) x2
 - M3x25 なべ/キャップねじ x8(モーター4、転輪4)
 - M5Stack Atomic Motion Base x1、Atom 本体 x1
