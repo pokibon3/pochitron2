@@ -1,4 +1,4 @@
-import pickle,numpy as np,trimesh,math
+import os,pickle,numpy as np,trimesh,math
 from build import *
 from trimesh.transformations import rotation_matrix as RM, translation_matrix as TM
 import manifold3d as mf
@@ -7,6 +7,9 @@ def man(m,T=np.eye(4)):
     m=m.copy();m.apply_transform(T);return mf.Manifold(mf.Mesh(np.array(m.vertices,np.float32),np.array(m.faces,np.uint32)))
 def vol(a,b): return (a^b).volume()
 Y=[0,1,0]
+BODY=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","penplotter","stl","")
+def body(name,z0): # body STL -> vehicle frame, z0 = height of the plate underside in the STL
+    m=trimesh.load(BODY+name+".stl"); m.apply_transform(TM([0,0,DECK-z0])@RM(-math.pi/2,[0,0,1])); return m
 def place(p,q): # link pins p->q (x,z), lug side = left normal choice: lug toward inside(right of travel)
     d=np.array(q)-p; a=math.atan2(d[1],d[0]); mid=(np.array(p)+q)/2
     T=np.eye(4); c,s=math.cos(a),math.sin(a)
@@ -41,6 +44,18 @@ if __name__=="__main__":
     # screws
     parts["mscrew"]=sum([man(trimesh.creation.cylinder(1.45,25,transform=TM([SX+20.1,24.5,z])@RM(math.pi/2,[1,0,0]))) + man(trimesh.creation.cylinder(2.75,3,transform=TM([SX+20.1,38.5,z])@RM(math.pi/2,[1,0,0]))) for z in(-8.75,8.75)],mf.Manifold())
     parts["rscrew"]=sum([man(trimesh.creation.cylinder(1.25,25,transform=TM([x,48.5,RZ])@RM(math.pi/2,[1,0,0]))) for x in RX],mf.Manifold())
+    parts["atom"]=man(M["atom_motion"]); parts["btm"]=man(body("BODY_BTM5_BATT",0)); parts["mid"]=man(body("BODY_MID5",-13))
+    mir=np.diag([1,-1,1,1.]); both=lambda m:m.copy().apply_transform(mir)
+    parts["motorL"]=man(both(M["motor"]))
+    parts["battery"]=man(trimesh.creation.box([99.4,63.5,15],transform=TM([-2.8,0,DECK+7.5])))
+    hd=lambda r,z0,z1,x,y:man(trimesh.creation.cylinder(r,z1-z0,transform=TM([x,y,(z0+z1)/2])))
+    P4=[(sx*MX,sy*MY) for sx in(-1,1) for sy in(-1,1)]
+    parts["post_head+driver"]=sum([hd(2.75,-23,DECK-HEAD-.01,x,y) for x,y in P4],mf.Manifold())
+    parts["post_shank"]=sum([hd(1.25,DECK-HEAD+.31,DECK-HEAD+25,x,y) for x,y in P4],mf.Manifold())
+    parts["dupont"]=sum([man(trimesh.creation.box([26,14,8],transform=TM([36,s*19,-6]))) for s in(-1,1)],mf.Manifold())
+    parts["usb_plug"]=man(trimesh.creation.box([40,12,8],transform=TM([-36.5,0,4])))
+    parts["idler_screw"]=sum([man(trimesh.creation.cylinder(2.75,3,transform=TM([40.9,s*32.4,0])@RM(math.pi/2,[1,0,0]))) for s in(-1,1)],mf.Manifold())
+    print("track top z",round(max(l.bounding_box()[5] for l in links),2),"body underside z",DECK)
     k=list(parts)
     for i in range(len(k)):
         for j in range(i):
@@ -49,4 +64,4 @@ if __name__=="__main__":
             if v>.01: print("HIT",k[i],k[j],round(v,2))
         v=[round(vol(parts[k[i]],l),2) for l in links]
         if max(v)>.01: print("HIT links",k[i],v)
-    allm=sum(links,mf.Manifold())+sum(parts.values(),mf.Manifold()); print("bbox half",np.round(allm.bounding_box(),1))
+    print("chassis bbox",np.round(M["chassis"].bounds,1).tolist()); allm=sum(links,mf.Manifold())+sum([parts[q] for q in("chassis","sprocket","idler","roller0","roller1")],mf.Manifold()); print("bbox half",np.round(allm.bounding_box(),1))

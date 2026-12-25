@@ -45,10 +45,18 @@ def wheel(rad,hub0,nut_floor,nr):
     g=(cq.Workplane("XY").polyline([(rad+1,YT-2.3-d-1),(rad-d,YT-2.3),(rad-d,YT+2.3),(rad+1,YT+2.3+d+1)]).close().revolve(360,(0,0,0),(0,1,0)))
     return b.cut(g).cut(cylY(1.7,hub0-1,nut_floor-.3 if nut_floor<60 else 63)).cut(cylY(nr,nut_floor,63))
 RR=9.0; RZ=-SEAT+RR; RX=(-10,10)
+# ---- pochitron2 mount: vehicle x = body +Y (AtomS3 face = front), vehicle y = body -X
+DECK=26.0                 # underside of BODY_BTM5_BATT
+MX,MY=60.0,25.0           # body M3 holes (+-25,+-60)
+HEAD=5.0                  # post thickness under the shoulder: M3x25 = 5 + 8 (counterbore) + 5 (plate) + 7 (BODY_MID5 thread)
+SPIG_D,SPIG_H=6.1,7.8     # spigot into the 6.5 x 8 counterbore
+# ---- M5 Atomic Motion Base (24 x 72 case, switch end at the rear)
+AMX=-16.0; AMH=4.2        # rear end of the case, peg height
+def cylZ(r,z0,z1,x=0,y=0): return cq.Workplane("XY",origin=(x,y,z0)).circle(r).extrude(z1-z0)
 def chassis():
-    b=box(-62,62,-YI,YI,-15,-12)
+    b=box(-65,65,-YI,YI,-15,-12)
     for s in(-1,1):
-        w=box(-62,62,34,37,-12.01,14)
+        w=box(-65,65,34,37,-12.01,14)
         w=w.cut(box(-57.8,2,33,35.5,-11.6,15))
         w=w.cut(cylY(4,33,38,SX)).cut(cylY(2.5,33,38,SX+11.2))
         for z in(-8.75,8.75): w=w.cut(cylY(1.6,33,38,SX+20.1,z))
@@ -58,9 +66,18 @@ def chassis():
         for x in RX: w=w.cut(cylY(1.3,35.6 if x<2 else 34,42,x,RZ))
         if s<0: w=w.mirror("XZ")
         b=b.union(w)
-    b=b.union(box(-62,-59.5,-35,35,-13,-2)).union(box(59.5,62,-35,35,-13,-2))
-    for x in(-30,0,45):
-        for y in(-6,6): b=b.cut(box(x-4,x+4,y-1.6,y+1.6,-16,-11))
+    for sx in(-1,1):
+        b=b.union(box(*sorted((sx*62.5,sx*65)),-35,35,-13,-2))
+        for sy in(-1,1):
+            x,y=sx*MX,sy*MY
+            b=b.union(box(*sorted((sx*55.5,sx*65)),y-4.75,y+4.75,-13,DECK))
+            b=b.union(box(*sorted((sx*62.5,sx*65)),*sorted((sy*28,sy*37)),-13,DECK))
+            b=b.union(cylZ(SPIG_D/2,DECK-.01,DECK+SPIG_H,x,y))
+            b=b.cut(cylZ(3.25,-16,DECK-HEAD,x,y)).cut(cylZ(1.7,DECK-HEAD+.3,DECK+20,x,y))  # 0.3 skin for printing
+    b=b.cut(box(-57.6,-50,-31,31,-2,2))                       # motor end tab
+    for y in(-8,8): b=b.union(cylZ(2.3,-12.01,-12+AMH,AMX+20,y))  # pegs in the 4.85 holes
+    b=b.cut(box(AMX-10,AMX+.5,-7,7,-16,-11))                  # power switch window
+    for y in(-14.5,14.5): b=b.cut(box(48.4,51.6,y-1.5,y+1.5,-16,-11))  # cable tie
     return b
 def gauge():
     b=cq.Workplane("XY").box(39,14,6,centered=(True,True,False))
@@ -75,8 +92,13 @@ def motor():
     m=m.union(cylY(10,0,20).rotate((0,0,0),(0,0,1),-90).translate((34,f-9.35,0)).intersect(box(37,54,f-16.9,f-1.8,-10,10)))
     m=m.union(cylY(2.7,f-26.4,f+7.7).intersect(box(-3,3,0,60,-1.85,1.85))).union(cylY(2,f,f+1.92,11.2)).union(box(-16,-11,f-11.85,f-6.85,-1,1))
     return m.translate((SX,0,0))
+def atom_motion(): # envelope: case, battery holder, Atom on top, switch
+    z=-12; x=AMX
+    m=box(x,x+72,-12,12,z,z+10.4)
+    for y in(-8,8): m=m.cut(cylZ(4.85/2,z-1,z+20,x+20,y))
+    return m.union(box(x+24.5,x+68,-9.2,9.2,z+10.3,z+20.7)).union(box(x,x+24,-12,12,z+10.3,z+24)).union(box(x-3.4,x+.1,-2,2,z+2.5,z+6.8))
 if __name__=="__main__":
-    P=dict(link=link(),sprocket=sprocket(),idler=wheel(SEAT-.1,40.2,58,5.2),roller=wheel(RR,41.4,61,3.6),chassis=chassis(),gauge=gauge(),motor=motor())
+    P=dict(link=link(),sprocket=sprocket(),idler=wheel(SEAT-.1,40.2,58,5.2),roller=wheel(RR,41.4,61,3.6),chassis=chassis(),gauge=gauge(),motor=motor(),atom_motion=atom_motion())
     def mesh(s):
         v,f=s.val().tessellate(.03,.15); return trimesh.Trimesh([p.toTuple() for p in v],f)
     import pickle,os; os.makedirs("out",exist_ok=True)
@@ -84,4 +106,4 @@ if __name__=="__main__":
     for k,m in M.items(): print(k,"solids",P[k].solids().size(),"tight",m.is_watertight,m.extents.round(1),"cm3",round(m.volume/1000,1))
     pickle.dump((M,list(env.exterior.coords)),open("m.pkl","wb"))
     for k in P:
-        if k!="motor": cq.exporters.export(P[k],f"out/{k}.step")
+        if k not in("motor","atom_motion"): cq.exporters.export(P[k],f"out/{k}.step")
