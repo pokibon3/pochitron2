@@ -2,10 +2,11 @@ import pickle,math,os,trimesh,numpy as np
 from check import *
 def drop(m): m=m.copy(); m.apply_translation([-m.bounds.mean(0)[0],-m.bounds.mean(0)[1],-m.bounds[0][2]]); return m
 def rot(m): m=m.copy(); m.apply_transform(RM(-math.pi/2,[1,0,0])); return m  # +y -> -z
+def flip(m): m=m.copy(); m.apply_transform(RM(math.pi,[1,0,0])); return m
 L=drop(M["link"])
 def plate(m,nx,ny,px,py): return drop(trimesh.util.concatenate([m.copy().apply_translation([i*px,j*py,0]) for i in range(nx) for j in range(ny)]))
 sp,idl,ro=[drop(rot(M[k])) for k in("sprocket","idler","roller")]
-O={"0_test_gauge_x1":drop(M["gauge"]),"0_test_links_x3":plate(L,3,1,20,0),"1_track_links_24_PRINT_x2":plate(L,6,4,20,29),"2_sprocket_PRINT_x2":sp,"3_idler_PRINT_x2":idl,"4_roller_PRINT_x4":ro,"5_chassis_PRINT_x1":drop(M["chassis"])}
+O={"0_test_gauge_x1":drop(M["gauge"]),"0_test_links_x3":plate(L,3,1,20,0),"1_track_links_24_PRINT_x2":plate(L,6,4,20,29),"2_sprocket_PRINT_x2":sp,"3_idler_PRINT_x2":idl,"4_roller_PRINT_x4":ro,"5_chassis_PRINT_x1":drop(flip(M["chassis"])),"6_pin_PRINT_x4":drop(M["pin"])}
 os.makedirs("out/stl",exist_ok=True); os.makedirs("out/step",exist_ok=True)
 [os.replace(f,"out/step/"+os.path.basename(f)) for f in __import__("glob").glob("out/*.step")]
 for k,m in O.items(): m.export(f"out/stl/{k}.stl"); print(k,m.is_watertight,m.extents.round(1),round(m.volume/1000,1),"zmin",m.bounds[0][2])
@@ -45,7 +46,9 @@ shot([(T(sp,TM([-40,0,0])),org),(idl,tea),(T(ro,TM([35,0,0])),tea),(T(O["0_test_
 am=[(M["atom_motion"],(.95,.75,.2))]
 assy=body("pochitron2_v7_assy",-41); btm=body("BODY_BTM5_BATT",0); btm.vertices[:,:2]*=1.005  # the drawing has the 5 mm plate; 13 mm here
 shot(both(tr+wh+mo)+ch+am+[(assy,(.62,.68,.78)),(btm,(.35,.4,.5))],(170,-150,90),"assembly.png",122,(0,0,82))
-shot(both(wh+mo)+ch+am,(-120,-120,190),"chassis.png",72)
+shot(both(wh+mo)+ch+am,(-150,-110,-170),"chassis.png",75)
+pn=[(T(M["pin"],TM([sx*MX,sy*MY,DECK-PIN_IN+.2])),org) for sx in(-1,1) for sy in(-1,1)]
+shot(both(tr+wh+mo)+ch+am+pn,(150,-130,170),"deck.png",82)
 from PIL import Image
 im=Image.new("RGB",(2400,1600))
 for i,k in enumerate("abcd"): im.paste(Image.open(k+".png"),((i%2)*1200,(i//2)*800))

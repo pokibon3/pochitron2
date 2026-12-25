@@ -50,12 +50,18 @@ if __name__=="__main__":
     parts["battery"]=man(trimesh.creation.box([99.4,63.5,15],transform=TM([-2.8,0,DECK+7.5])))
     hd=lambda r,z0,z1,x,y:man(trimesh.creation.cylinder(r,z1-z0,transform=TM([x,y,(z0+z1)/2])))
     P4=[(sx*MX,sy*MY) for sx in(-1,1) for sy in(-1,1)]
-    parts["post_head+driver"]=sum([hd(2.75,-23,DECK-HEAD-.01,x,y) for x,y in P4],mf.Manifold())
-    parts["post_shank"]=sum([hd(1.25,DECK-HEAD+.31,DECK-HEAD+25,x,y) for x,y in P4],mf.Manifold())
-    parts["dupont"]=sum([man(trimesh.creation.box([26,14,8],transform=TM([36,s*19,-6]))) for s in(-1,1)],mf.Manifold())
-    parts["usb_plug"]=man(trimesh.creation.box([40,12,8],transform=TM([-36.5,0,4])))
+    parts["pins"]=sum([man(M["pin"],TM([x,y,DECK-PIN_IN+.2])) for x,y in P4],mf.Manifold())
+    parts["body_screw_heads"]=sum([hd(2.75,DECK+5,DECK+8,sx*a,sy*c) for a,c in((60,25),(25,60)) for sx in(-1,1) for sy in(-1,1)],mf.Manifold())
+    v,f=octa(-30,60).val().tessellate(.03,.15); oc=man(trimesh.Trimesh([p.toTuple() for p in v],f))
+    print("outside the octagon mm3: chassis",round((parts["chassis"]-oc).volume(),3),"body plate",round((parts["btm"]-oc).volume(),3))
+    # way in from below: 0.5 mm steps downwards, then the motor sideways onto the wall
+    c=parts["chassis"]; dn=lambda m,dy:max(round(vol(c,man(m,TM([0,dy,-d]))),2) for d in np.arange(0,45,.5))
+    print("insert from below: atom",dn(M["atom_motion"],0),"motor pulled in 9.3:",dn(M["motor"],-9.3),"motor sideways",max(round(vol(c,man(M["motor"],TM([0,-d,0]))),2) for d in np.arange(0,9.4,.1)))
+    print("second motor vs seated one",max(round(vol(parts["motorL"],man(M["motor"],TM([0,-9.3,-d]))),2) for d in np.arange(0,45,.5)))
+    parts["dupont"]=sum([man(trimesh.creation.box([26,14,8],transform=TM([36,s*19,AMZ-6]))) for s in(-1,1)],mf.Manifold())
+    parts["usb_plug"]=man(trimesh.creation.box([40,12,8],transform=TM([-36.5,0,AMZ-16])))
     parts["idler_screw"]=sum([man(trimesh.creation.cylinder(2.75,3,transform=TM([40.9,s*32.4,0])@RM(math.pi/2,[1,0,0]))) for s in(-1,1)],mf.Manifold())
-    print("track top z",round(max(l.bounding_box()[5] for l in links),2),"body underside z",DECK)
+    print("track top z",round(max(l.bounding_box()[5] for l in links),2),"deck underside z",DECK-DECK_T,"body underside z",DECK)
     k=list(parts)
     for i in range(len(k)):
         for j in range(i):

@@ -5,7 +5,8 @@ def loc(p,q):
     m=place(p,q); return cq.Location(cq.Plane(origin=tuple(m[:3,3]),xDir=tuple(m[:3,0]),normal=tuple(m[:3,2])))
 C=lambda r,g,b:cq.Color(r,g,b)
 a=cq.Assembly(name="tt_track_13cm")
-a.add(chassis(),name="chassis",color=C(.8,.82,.84)); a.add(atom_motion(),name="atom_motion",color=C(.95,.75,.2))
+a.add(chassis(),name="chassis",color=C(.8,.82,.84)); [a.add(pin(),name=f"pin{i}",loc=cq.Location(cq.Vector(sx*MX,sy*MY,DECK-PIN_IN+.2)),color=C(.95,.45,.1)) for i,(sx,sy) in enumerate([(-1,-1),(-1,1),(1,-1),(1,1)])]
+a.add(atom_motion(),name="atom_motion",color=C(.95,.75,.2))
 pts=chain(); n=len(pts)
 rx=lambda x,z:cq.Location(cq.Vector(x,0,z))
 turn=cq.Location(cq.Vector(SX,0,0),cq.Vector(0,1,0),18)
