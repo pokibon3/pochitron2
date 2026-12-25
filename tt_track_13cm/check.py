@@ -57,14 +57,15 @@ if __name__=="__main__":
     print("outside the octagon mm3: chassis",round((parts["chassis"]-oc).volume(),3),"body plate",round((parts["btm"]-oc).volume(),3))
     # way in from below: 0.5 mm steps downwards, then the motor sideways onto the wall
     c=parts["chassis"]; dn=lambda m,dy:max(round(vol(c,man(m,TM([0,dy,-d]))),2) for d in np.arange(0,45,.5))
-    print("insert from below: atom",dn(M["atom_motion"],0),"motor pulled in 9.3:",dn(M["motor"],-9.3),"motor sideways",max(round(vol(c,man(M["motor"],TM([0,-d,0]))),2) for d in np.arange(0,9.4,.1)))
-    print("second motor vs seated one",max(round(vol(parts["motorL"],man(M["motor"],TM([0,-9.3,-d]))),2) for d in np.arange(0,45,.5)))
+    print("insert from below: atom",dn(M["atom_motion"],0),"motor pulled in 10.6:",dn(M["motor"],-10.6),"motor sideways",max(round(vol(c,man(M["motor"],TM([0,-d,0]))),2) for d in np.arange(0,10.7,.1)))
+    print("second motor vs seated one",max(round(vol(parts["motorL"],man(M["motor"],TM([0,-10.6,-d]))),2) for d in np.arange(0,45,.5)))
     parts["lego_pins"]=man(sm(lego_pin(8)))+man(sm(lego_pin(-8)))
     for nm,m in HW.items(): parts[nm+"_L"]=man(both(m))
     parts["dupont"]=sum([man(trimesh.creation.box([26,14,8],transform=TM([AMX+52,s*19,AMZ-6]))) for s in(-1,1)],mf.Manifold())
     parts["s3_usb_plug"]=man(trimesh.creation.box([7,12,29],transform=TM([59,0,14.5])))
     cv=M["chassis"].vertices; cv=cv[cv[:,2]<=12]; ex=np.hypot(cv[:,0]-np.clip(cv[:,0],SX,IX),np.minimum(cv[:,2],0)); wr=max(np.hypot(max(l.bounding_box()[3]-IX,0),0) for l in links)
     for nm,q in(("front",cv[:,0]>IX),("rear",cv[:,0]<SX)): print("chassis inside the track outline,",nm,"min mm",round(wr-ex[q].max(),2))
+    print("shaft in sprocket mm",round(TIP-37.6,2),"screw in shaft mm",6-WEB,"hub to wall mm",.6)
     print("track top z",round(max(l.bounding_box()[5] for l in links),2),"deck underside z",DECK-DECK_T,"body underside z",DECK)
     k=list(parts)
     for i in range(len(k)):
