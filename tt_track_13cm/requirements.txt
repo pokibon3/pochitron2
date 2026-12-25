@@ -1,0 +1,6 @@
+cadquery
+trimesh
+manifold3d
+shapely
+numpy
+pillow
