@@ -54,4 +54,7 @@ AtomS3 の顔を前にして、底板のザグリ(前後の4か所)をピンに�
 電池を替えるときは、本体を持ち上げるだけでよい。
 **固定していないので、持ち運ぶときは必ず本体を持つ。段差や急な坂は走らせない。**
 
+## 走行テスト
+[firmware/track_test](firmware/track_test/README.md): 30cm 前進と右90度回転を繰り返す(AtomS3R、PlatformIO)。モーターは M1 = 右、M2 = 左につなぐ。
+
 寸法の変更は build.py(CadQuery)、または step/ のSTEPファイルで。
