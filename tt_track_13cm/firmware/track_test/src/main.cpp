@@ -82,11 +82,14 @@ static void fault(const char* why) {
   drive(0, 0); state = FAULT; since = millis(); show("STOP", why, TFT_RED);
 }
 
+static void openBus() { Wire.begin(PIN_SDA, PIN_SCL, 100000); Wire.setTimeOut(20); }
+
 void setup() {
-  Wire.begin(PIN_SDA, PIN_SCL, 100000);
-  Wire.setTimeOut(20);
+  openBus();
   drive(0, 0);                        // 再起動したときも、まず止める
+  Wire.end();                         // M5.begin() が同じポートのピンを設定するので、いったん閉じる
   M5.begin(M5.config());
+  openBus();
   Serial.begin(115200);
   M5.Display.setBrightness(120);
   enter(IDLE);
@@ -166,6 +169,13 @@ void loop() {
       break;
     default: break;
   }
-  if (!drive(left, right) && busy) { fault("I2C error"); return; }
+  bool ok = drive(left, right);
+  if (!ok && busy) { fault("I2C error"); return; }
+  static unsigned long lastLog = 0;
+  if (!busy && now - lastLog >= 1000) {
+    lastLog = now;
+    Serial.printf("%s board=%d motion=%s imu=%s acc=%.2f,%.2f,%.2f yaw=%.1f\n", state == FAULT ? "STOP" : "READY",
+                  (int)M5.getBoard(), ok ? "ok" : "NG", M5.Imu.isEnabled() ? "ok" : "NG", acc[0], acc[1], acc[2], yaw);
+  }
   delay(5);
 }
