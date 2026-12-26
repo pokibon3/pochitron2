@@ -12,10 +12,10 @@ constexpr unsigned long CHECK_MS = 1000;      // モーター確認で回す時�
 
 // ---- 速さ(0-127)----
 // 90 では M2 が動き出さなかった(2026-12-26 実機)
-// まっすぐ進まないときは、速い側を少し下げる(右へ曲がるなら左を下げる)
-constexpr int RIGHT_SPEED = 120;
-constexpr int LEFT_SPEED = 120;
-constexpr int TURN_SPEED = 120;
+// まっすぐ進まないときは RIGHT_SPEED で合わせる(左へ曲がるなら下げる、右へ曲がるなら上げる)
+// 前進と回転の両方に使う。同じ値では左が弱かったので、左を最大にして右を下げる(2026-12-26 実機)
+constexpr int RIGHT_SPEED = 105;
+constexpr int LEFT_SPEED = 127;
 constexpr int CHECK_SPEED = 127;              // モーター確認は最大で回す
 
 // ---- モーターの向き ----

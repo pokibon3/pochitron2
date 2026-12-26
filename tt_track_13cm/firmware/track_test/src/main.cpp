@@ -87,7 +87,7 @@ void loop() {
     case START_WAIT: if (t >= START_WAIT_MS) next = FORWARD; break;
     case FORWARD:    left = LEFT_SPEED; right = RIGHT_SPEED; if (t >= FORWARD_MS) next = PAUSE_F; break;
     case PAUSE_F:    if (t >= PAUSE_MS) next = TURN; break;
-    case TURN:       left = TURN_SPEED; right = -TURN_SPEED; if (t >= TURN_MS) { laps++; next = PAUSE_T; } break;
+    case TURN:       left = LEFT_SPEED; right = -RIGHT_SPEED; if (t >= TURN_MS) { laps++; next = PAUSE_T; } break;
     case PAUSE_T:    if (t >= PAUSE_MS) next = FORWARD; break;
     case CHECK_M1:   right = CHECK_SPEED; if (t >= CHECK_MS) next = CHECK_M2; break;
     case CHECK_M2:   left = CHECK_SPEED; if (t >= CHECK_MS) next = IDLE; break;
