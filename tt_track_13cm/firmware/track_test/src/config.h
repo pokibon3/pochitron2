@@ -18,6 +18,17 @@ constexpr int RIGHT_SPEED = 127;
 constexpr int LEFT_SPEED = 127;
 constexpr int CHECK_SPEED = 127;              // モーター確認は最大で回す
 
+// ---- UGOKU Pad ----
+constexpr char PAD_NAME[] = "pochitron2";     // アプリの一覧に出る名前
+constexpr int PAD_CH_LEFT = 0, PAD_CH_RIGHT = 1;
+constexpr int PAD_CENTER = 127;               // 停止の値。大きいと前、小さいと後ろ(0-255)
+constexpr int PAD_DEAD = 12;                  // 中央からこの幅までは停止
+// 遅いとトルクが足りず回らないので、倒し始めからこの速さを出す。最大は LEFT_SPEED / RIGHT_SPEED
+// 少し倒しても回らない・途中で止まるなら上げる、倒し始めが速すぎるなら下げる。仮の値、未実測
+constexpr int PAD_MIN_LEFT = 110;             // 左のほうが弱い(90 では動き出さなかった)
+constexpr int PAD_MIN_RIGHT = 95;
+constexpr unsigned long PAD_KICK_MS = 100;    // 動き出しと逆転のとき、最大の力をかける時間。0 でなし。仮の値
+
 // ---- モーターの向き ----
 // 長押しの確認で逆に回ったほうを -1 にする
 constexpr int M1_DIR = 1;                     // M1 = 右
