@@ -91,6 +91,7 @@ void setup() {
   M5.begin(M5.config());
   openBus();
   Serial.begin(115200);
+  Serial.setTxTimeoutMs(0);           // PC が読んでいなくても待たない
   M5.Display.setBrightness(120);
   enter(IDLE);
   if (!M5.Imu.isEnabled()) fault("no IMU");
@@ -160,11 +161,11 @@ void loop() {
       if (now - since >= PAUSE_MS) enter(FORWARD);
       break;
     case CHECK_M1:
-      right = DRIVE_SPEED;
+      right = CHECK_SPEED;
       if (now - since >= CHECK_MS) { right = 0; enter(CHECK_M2); }
       break;
     case CHECK_M2:
-      left = DRIVE_SPEED;
+      left = CHECK_SPEED;
       if (now - since >= CHECK_MS) { left = 0; enter(IDLE); }
       break;
     default: break;
