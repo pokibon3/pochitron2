@@ -13,7 +13,22 @@
 - **XY機構**：Y軸は MGN12（100mm）、X軸は MGN9（120mm）。1本のベルトを2個のモーターで駆動
 - **ペンヘッド**：リニアガイド LWL7B とソレノイドでペンを上下
 - **制御**：AtomS3R ＋ BTT SKR Pico。ファームウェアは [ESP32Klipper](https://github.com/pokibon3/ESP32Klipper)（Klipper のホスト部分を ESP32 に移植したもの）
-- **電源**：USB PD（デコイ基板で給電）。オプションでモバイルバッテリー HIDISC HDDA-MBPD20W05TABK（購入先：ダイソー（DAISO））を底面に内蔵
+- **電源**：USB PD（デコイ基板で給電）。オプションの**バッテリーボトム**でモバイルバッテリーを底面に内蔵
+
+## オプション：バッテリーボトム（電池で動かす）
+
+<p align="center">
+  <img src="penplotter/img/Daiso_Battery1.jpeg" alt="電池を取り付けた pochitron2 の底面" width="400">
+</p>
+
+**バッテリーボトム**（BODY_BTM5_BATT）は、モバイルバッテリーを本体の下に収める底板です。標準の底板（BODY_BTM5）と付け替えます（写真は改良前の底板です）。
+
+- **電池**：HIDISC HDDA-MBPD20W05TABK（5000mAh、PD20W、購入先：ダイソー（DAISO））専用。工具なしで着脱
+- **ケーブル**：両端 Type-C、PD 対応。電池側が L 型コネクタで太さ 5mm までなら、内部に通せる
+- **ねじ**：標準の M3x12 のうち 1 本を M3x16 に替える
+- **高さ**：本体が標準より 8mm 高くなる
+
+取り付け方は[組立マニュアル](penplotter/manual/pochitron2_assembly_manual.pdf)の「オプション：バッテリーボトム」、使い方は[取扱説明書](penplotter/manual/pochitron2_user_manual.pdf)にあります。印刷用データは [BODY_BTM5_BATT.stl](penplotter/stl/BODY_BTM5_BATT.stl)、CAD データは [BODY_BTM5_BATT.sc](penplotter/parts_sc/BODY_BTM5_BATT.sc)、部品表は [pochitron2_bom.xlsx](penplotter/manual/pochitron2_bom.xlsx) の「オプション（電池）」シートです。
 
 ## オプション：pochitrack（履帯の走行機構）
 
@@ -25,7 +40,7 @@
 
 - **駆動**：TT モーター 2 個で左右の履帯を別々に駆動。車体・車輪・履帯は3Dプリント
 - **制御**：AtomS3R ＋ M5Stack Atomic Motion Base（本体とは別。電源も独立）
-- **条件**：本体の底板は電池版の BODY_BTM5_BATT 専用
+- **条件**：本体の底板はバッテリーボトム（BODY_BTM5_BATT）専用
 
 本体と pochitrack を合わせた全体の組立図は [pochitron2_pochitrack.sc](pochitron2_pochitrack.sc)（SolidCraft）です。作り方は[組立マニュアル](penplotter/manual/pochitron2_assembly_manual.pdf)の「オプション：pochitrack」、設計データと印刷設定は [pochitrack/](pochitrack/)、部品表は [track_bom.xlsx](pochitrack/track_bom.xlsx)、ファームウェアは [firmware/track_test/](pochitrack/firmware/track_test/) にあります。
 
