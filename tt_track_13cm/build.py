@@ -135,10 +135,12 @@ def screw(x,z,y,L,d): # M3 cap screw: head seat at y, shank towards d (+1/-1)
     b=cylY(1.5,*sorted((y,y+d*L)),x,z).union(cylY(2.75,*sorted((y,y-d*3)),x,z))
     return b.cut(cq.Workplane("XZ",origin=(x,y-d*1.2,z)).polygon(6,2.5/math.cos(math.pi/6)).extrude(d*3))
 def nut(x,z,y0,h): return cq.Workplane("XZ",origin=(x,y0,z)).polygon(6,5.5/math.cos(math.pi/6)).extrude(-h).cut(cylY(1.5,y0-1,y0+h+1,x,z))
+WT=.5                     # washer M3x6x0.5, one on each side of the wall at the slot
+def washer(x,z,y0): return cylY(3,y0,y0+WT,x,z).cut(cylY(1.6,y0-1,y0+1,x,z))
 MIN=35.5-18.7             # inner face of the motor gearbox
 def hardware(): # group -> [(name, solid)]
     return {"Drive":[q for i,z in enumerate((-8.75,8.75)) for q in((f"M3x25_motor{i+1}",screw(SX+20.1,z,37,25,-1)),(f"M3nut_motor{i+1}",nut(SX+20.1,z,MIN-2.4,2.4)))]+[("M2x6_tapping_sprocket",cylY(1.0,TIP+WEB-6,TIP+WEB,SX).union(cylY(2.0,TIP+WEB,TIP+WEB+1.6,SX)))],
-     "Front_Wheel":[("M3x30_axle",screw(IX,0,34,30,1)),("M3nut_axle",nut(IX,0,37,2.4)),("M3locknut_axle",nut(IX,0,58,4))],
+     "Front_Wheel":[("M3x30_axle",screw(IX,0,34-WT,30,1)),("M3x6x0.5_washer_axle1",washer(IX,0,34-WT)),("M3x6x0.5_washer_axle2",washer(IX,0,37)),("M3nut_axle",nut(IX,0,37+WT,2.4)),("M3locknut_axle",nut(IX,0,58,4))],
      "Rollers":[(f"M3x25_roller{i+1}",screw(x,RZ,61,25,-1)) for i,x in enumerate(RX)]}
 def lego_pin(y): return cylZ(2.4,DECK-16,DECK,AMX+20,y).union(cylZ(3.0,AMZ-.8,AMZ+.8,AMX+20,y))
 def atom_motion(): # envelope: case, battery holder, Atom on top, switch

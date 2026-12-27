@@ -49,8 +49,8 @@ if __name__=="__main__":
     # one side, pulled apart along the axles; the wall is the part of the chassis around it
     q=man(M["chassis"]).trim_by_plane((0,1,0),30).trim_by_plane((0,0,-1),-26.5).to_mesh(); wall=trimesh.Trimesh(q.vert_properties[:,:3],q.tri_verts)
     mv=lambda m,dy:T(m,TM([0,dy,0])); D,FW,RO=HW["Drive"],HW["Front_Wheel"],HW["Rollers"]
-    it=[(wall,GRAY),(mv(M["motor"],-50),YEL),(mv(spr,50),ORG),(mv(D["M2x6_tapping_sprocket"],85),STEEL),(mv(idl,42),TEA),(mv(FW["M3x30_axle"],-45),STEEL),(mv(FW["M3nut_axle"],18),STEEL),(mv(FW["M3locknut_axle"],62),STEEL)]
+    it=[(wall,GRAY),(mv(M["motor"],-50),YEL),(mv(spr,50),ORG),(mv(D["M2x6_tapping_sprocket"],85),STEEL),(mv(idl,42),TEA),(mv(FW["M3x30_axle"],-45),STEEL),(mv(FW["M3nut_axle"],20),STEEL),(mv(FW["M3x6x0.5_washer_axle1"],-10),STEEL),(mv(FW["M3x6x0.5_washer_axle2"],10),STEEL),(mv(FW["M3locknut_axle"],62),STEEL)]
     it+=[(mv(m,-75),STEEL) for k,m in D.items() if "nut" in k]+[(mv(m,28),STEEL) for k,m in D.items() if "x25" in k]+[(mv(q,34),TEA) for q in rol]+[(mv(m,62),STEEL) for m in RO.values()]
-    shot(it,(150,175,120),"out/explode.png",70,(0,38,0),[("TT モーター",(5,-16,8),60,40),("M3 ナット ×2",(SX+20.1,-60,8.75),60,200),("M3x30(前輪の軸)\n車体の内側から通す",(IX,-14,0),40,760),("M3 ナット",(IX,57,0),380,930),
+    shot(it,(150,175,120),"out/explode.png",70,(0,38,0),[("TT モーター",(5,-16,8),60,40),("M3 ナット ×2",(SX+20.1,-60,8.75),60,200),("M3x30(前輪の軸)\n車体の内側から通す",(IX,-14,0),40,760),("M3 ナット",(IX,59.5,0),480,980),("ワッシャ M3x6x0.5\n(壁の内側と外側に1枚ずつ)",(IX,47.5,-1),60,880),
       ("車体の壁",(-40,37,17),1050,40),("M3x25 ×2(モーター)",(SX+20.1,68,8.75),1340,150),("スプロケット",(SX,112,10),1640,300),("M2x6 タッピング",(SX,133,0),1640,830),
       ("M3x25 ×2(転輪の軸)",(RX[0],126,RZ),1560,960),("転輪 ×2",(RX[1],95,RZ-6),1180,1080),("前輪",(IX,100,-10),680,1080),("M3 ナイロンナット",(IX,124,0),860,1020)],size=(1900,1150),lines=[((SX,-50,0),(SX,135,0)),((IX,-15,0),(IX,122,0))]+[((x,40,RZ),(x,123,RZ)) for x in RX])
