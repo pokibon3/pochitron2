@@ -6,6 +6,7 @@ pochitron2(130mm 角の8角形)を上に載せて走らせる台車。上面が�
 全長・全幅とも130mm。本体の底面が床から約52mmの高さになる。前後の下側は、段差で車体が当たらないよう履帯の輪郭より内側まで斜めに落としてある。本体の AtomS3R に USB を挿すときは、本体を台から持ち上げる。
 底板は電池版の BODY_BTM5_BATT 専用。AtomS3 の顔がある側が前(前輪側)、スプロケットが後ろ。
 
+![本体を載せた全体](full_assembly.png)
 ![全体図](preview.png)
 ![載せる台](deck.png)
 ![下から見た車体の中](chassis.png)
@@ -65,4 +66,5 @@ AtomS3 の顔を前にして、底板のザグリ(前後の4か所)をピンに�
 [firmware/track_test](firmware/track_test/README.md)(AtomS3R、PlatformIO)。スマートフォンのアプリ UGOKU Pad から操縦する。30cm 前進と右90度回転を繰り返す走行テストも入っている。
 モーターは M1 = 右、M2 = 左につなぐ(進む向きに向かって)。
 
+本体と合わせた全体の組立図は [../pochitron2_pochitrack.sc](../pochitron2_pochitrack.sc)(SolidCraft)。
 寸法の変更は build.py(CadQuery)、または step/ のSTEPファイルで。
