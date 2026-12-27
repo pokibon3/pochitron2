@@ -15,7 +15,7 @@ top.add(m)
 pts=chain(); n=len(pts); L=link()
 at=lambda x,z:cq.Location(cq.Vector(x,0,z))
 groups={"Drive":[("sprocket",sprocket(),cq.Location(cq.Vector(SX,0,0),cq.Vector(0,1,0),18),ORG),("motor",motor(),at(0,0),YEL)],
- "Front_Wheel":[("idler",wheel(SEAT-.1,40.2,58,5.2,"idler"),at(IX,0),TEA)],
+ "Front_Wheel":[("idler",wheel(SEAT-.1,40.2,NUTF,5.2,"idler"),at(IX,0),TEA)],
  "Rollers":[(f"roller{i+1}",wheel(RR,41.4,61,3.6),at(x,RZ),TEA) for i,x in enumerate(RX)],
  "Belt":[(f"link{i+1:02d}",L,loc(pts[i],pts[(i+1)%n]),BLK) for i in range(n)]}
 STEEL=cq.Color(.62,.64,.67)

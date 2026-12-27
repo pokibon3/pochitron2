@@ -151,9 +151,9 @@ pochitron2 は、八角形のベース（130 角）の上でカードを XY に�
 
 ## パーツリスト：オプション（pochitrack）
 
-**pochitrack** は、pochitron2 を載せて走る履帯の台車です。上の個数・合計には含みません。本体の底板は **BODY\_BTM5\_BATT（電池版）専用** です。Excel の部品表は `tt_track_13cm/track_bom.xlsx` にあります。
+**pochitrack** は、pochitron2 を載せて走る履帯の台車です。上の個数・合計には含みません。本体の底板は **BODY\_BTM5\_BATT（電池版）専用** です。Excel の部品表は `pochitrack/track_bom.xlsx` にあります。
 
-**印刷部品**（`tt_track_13cm/stl/`。層 0.2mm、壁 3 周、充填 25% 以上、サポートなし）
+**印刷部品**（`pochitrack/stl/`。層 0.2mm、壁 3 周、充填 25% 以上、サポートなし）
 
 | 部品 | ファイルと備考 | 使う数 |
 | ---------------------- | ------------------------------------------------------------- | ------- |
@@ -587,7 +587,7 @@ BODY\_BTM5 の代わりに BODY\_BTM5\_BATT を使います。電池は HIDISC H
 
 pochitron2 を載せて走る台車です。部品は「パーツリスト：オプション（pochitrack）」にあります。**この節の「左右」は、進む向き（AtomS3R の画面がある側）に向かって見た向き** で、ほかの節とは逆です。
 
-![pochitrack に載せた pochitron2](../../tt_track_13cm/preview.png){width=55%}
+![pochitrack に載せた pochitron2](../../pochitrack/preview.png){width=55%}
 
 **先に試し刷りをする**
 
@@ -596,7 +596,7 @@ pochitron2 を載せて走る台車です。部品は「パーツリスト：オ
 
 **車輪とモーター**
 
-![片側の展開図。反対側も同じ](../../tt_track_13cm/explode.png)
+![片側の展開図。反対側も同じ](../../pochitrack/explode.png)
 
 1. 車体を逆さに置きます。モーターを中央へ約 11mm 寄せた位置で下から入れ、外へずらして軸を壁の穴に通します。M3x25 を外側から通し、内側の M3 ナットで止めます（片側 2 本）。モーターの穴にねじが入らないときは、3mm に広げます。
 2. 前輪の軸の M3x30 にワッシャ M3x6x0.5 を 1 枚入れ、車体の **内側から** 長穴に通します。外側にもワッシャを 1 枚入れ、M3 ナットで仮止めします。長穴の両側をワッシャで挟む形です。
@@ -612,7 +612,7 @@ pochitron2 を載せて走る台車です。部品は「パーツリスト：オ
 
 **Atom Motion と配線**
 
-![車体の裏側（履帯を省略）](../../tt_track_13cm/chassis.png)
+![車体の裏側（履帯を省略）](../../pochitrack/chassis.png)
 
 1. 台の裏の穴 2 か所にレゴ テクニックのピンを挿し、Atom Motion の穴を下から押し込みます。AtomS3R の画面が床側、Atom Motion の電源スイッチが後ろです。
 2. **右のモーターを M1、左のモーターを M2** につなぎます。
@@ -622,7 +622,7 @@ pochitron2 を載せて走る台車です。部品は「パーツリスト：オ
 PlatformIO を使います。AtomS3R を USB で PC につなぎ、次を実行します。
 
 ```
-cd tt_track_13cm/firmware/track_test
+cd pochitrack/firmware/track_test
 pio run -t upload
 ```
 
@@ -630,7 +630,7 @@ pio run -t upload
 
 **本体を載せる**
 
-![台と位置決めピン](../../tt_track_13cm/deck.png)
+![台と位置決めピン](../../pochitrack/deck.png)
 
 1. 位置決めピン 4 本を、面取りした側を上にして台の穴の奥まで差します。上に約 4.5mm 出ます。緩いときは接着します。
 2. AtomS3R の画面を前にして、底板の前後 4 か所のザグリをピンに合わせて置きます。ねじは使いません。

@@ -64,6 +64,7 @@ def wheel(rad,hub0,nut_floor,nr,kind=None):
     for k in range(6): # roller: rim holes
         a=math.pi/3*k; b=b.cut(cylY(1.1,60,63,6.0*math.cos(a),6.0*math.sin(a)))
     return b.faces(">Y").edges(cq.selectors.RadiusNthSelector(-1)).chamfer(.8)
+NUTF=56.0                 # floor of the locknut recess in the front wheel (6 deep; 4 was too shallow on the real part)
 RR=9.0; RZ=-SEAT+RR; RX=(-10,10)
 # ---- pochitron2 mount: vehicle x = body +Y (AtomS3 face = front), vehicle y = body -X
 DECK=29.0; DECK_T=3.0     # octagon deck top = underside of BODY_BTM5_BATT; the body just sits on it
@@ -99,6 +100,9 @@ def chassis(): # printed upside down: the deck lies on the bed
         for x in RX:
             w=w.union(cylY(4.2,36.9,41,x,RZ))
             w=w.union(cq.Workplane("YZ",origin=(x-4.2,0,0)).polyline([(36.9,RZ),(41,RZ),(41,RZ+4.2),(36.9,RZ+8.3)]).close().extrude(8.4))  # 45 deg, no support
+        # strap of the TT motor: its hook stands about 1 mm proud. Pocket inside, the same amount added outside (45 deg edges, no support)
+        pad=cq.Workplane("YZ",origin=(-18,0,0)).polyline([(36.9,-9.5),(38.2,-8),(38.2,8),(36.9,9.5)]).close().extrude(21.5)
+        w=w.union(pad).cut(box(-17,2.01,33,36.7,-6.5,6.5)).cut(box(2,15,33,35,-6.5,6.5)).cut(box(-17,2,33,35.5,-13,-11))
         for x in RX: w=w.cut(cylY(1.3,35.6 if x<2 else 34,42,x,RZ))
         if s<0: w=w.mirror("XZ")
         b=b.union(w)
@@ -108,8 +112,7 @@ def chassis(): # printed upside down: the deck lies on the bed
     for sx in(-1,1):
         for sy in(-1,1):
             b=b.union(box(*sorted((sx*55,sx*65)),sy*MY-5,sy*MY+5,DECK-PIN_IN-2,U+.01).intersect(profile(0)))
-            b=b.cut(cylZ(PIN_D/2+.05,DECK-PIN_IN,DECK+1,sx*MX,sy*MY))
-    b=b.cut(cq.Workplane("XY",origin=(59,0,0)).rect(8.6,13.5).extrude(DECK+1).edges("|Z").fillet(2))  # AtomS3 USB-C plug, straight down
+            b=b.cut(cylZ(PIN_D/2+.15,DECK-PIN_IN,DECK+1,sx*MX,sy*MY))
     b=b.union(box(AMX+12,AMX+28,-12,12,AMZ,U+.01)).union(box(AMX+61,AMX+71,-12,12,AMZ,U+.01))  # Atom Motion seats
     for y in(-8,8):                                           # LEGO Technic holes, 8 mm deep like a beam
         x=AMX+20; b=b.cut(cylZ(LEGO_D/2,AMZ-1,DECK+1,x,y)).cut(cylZ(3.1,AMZ-1,AMZ+.8,x,y)).cut(cylZ(3.1,DECK-.8,DECK+1,x,y))
@@ -140,7 +143,7 @@ def washer(x,z,y0): return cylY(3,y0,y0+WT,x,z).cut(cylY(1.6,y0-1,y0+1,x,z))
 MIN=35.5-18.7             # inner face of the motor gearbox
 def hardware(): # group -> [(name, solid)]
     return {"Drive":[q for i,z in enumerate((-8.75,8.75)) for q in((f"M3x25_motor{i+1}",screw(SX+20.1,z,37,25,-1)),(f"M3nut_motor{i+1}",nut(SX+20.1,z,MIN-2.4,2.4)))]+[("M2x6_tapping_sprocket",cylY(1.0,TIP+WEB-6,TIP+WEB,SX).union(cylY(2.0,TIP+WEB,TIP+WEB+1.6,SX)))],
-     "Front_Wheel":[("M3x30_axle",screw(IX,0,34-WT,30,1)),("M3x6x0.5_washer_axle1",washer(IX,0,34-WT)),("M3x6x0.5_washer_axle2",washer(IX,0,37)),("M3nut_axle",nut(IX,0,37+WT,2.4)),("M3locknut_axle",nut(IX,0,58,4))],
+     "Front_Wheel":[("M3x30_axle",screw(IX,0,34-WT,30,1)),("M3x6x0.5_washer_axle1",washer(IX,0,34-WT)),("M3x6x0.5_washer_axle2",washer(IX,0,37)),("M3nut_axle",nut(IX,0,37+WT,2.4)),("M3locknut_axle",nut(IX,0,NUTF,4))],
      "Rollers":[(f"M3x25_roller{i+1}",screw(x,RZ,61,25,-1)) for i,x in enumerate(RX)]}
 def lego_pin(y): return cylZ(2.4,DECK-16,DECK,AMX+20,y).union(cylZ(3.0,AMZ-.8,AMZ+.8,AMX+20,y))
 def atom_motion(): # envelope: case, battery holder, Atom on top, switch
@@ -150,7 +153,7 @@ def atom_motion(): # envelope: case, battery holder, Atom on top, switch
     m=m.union(box(x+24.5,x+68,-9.2,9.2,z+10.3,z+20.7)).union(box(x,x+24,-12,12,z+10.3,z+24)).union(box(x-3.4,x+.1,-2,2,z+2.5,z+6.8))
     return m.rotate((0,0,0),(1,0,0),180).translate((0,0,AMZ))
 if __name__=="__main__":
-    P=dict(link=link(),sprocket=sprocket(),idler=wheel(SEAT-.1,40.2,58,5.2,"idler"),roller=wheel(RR,41.4,61,3.6),chassis=chassis(),pin=pin(),gauge=gauge(),motor=motor(),atom_motion=atom_motion())
+    P=dict(link=link(),sprocket=sprocket(),idler=wheel(SEAT-.1,40.2,NUTF,5.2,"idler"),roller=wheel(RR,41.4,61,3.6),chassis=chassis(),pin=pin(),gauge=gauge(),motor=motor(),atom_motion=atom_motion())
     def mesh(s):
         v,f=s.val().tessellate(.03,.15); return trimesh.Trimesh([p.toTuple() for p in v],f)
     import pickle,os; os.makedirs("out",exist_ok=True)

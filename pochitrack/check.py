@@ -62,8 +62,12 @@ if __name__=="__main__":
     parts["lego_pins"]=man(sm(lego_pin(8)))+man(sm(lego_pin(-8)))
     for nm,m in HW.items(): parts[nm+"_L"]=man(both(m))
     parts["dupont"]=sum([man(trimesh.creation.box([26,14,8],transform=TM([AMX+52,s*19,AMZ-6]))) for s in(-1,1)],mf.Manifold())
-    parts["s3_usb_plug"]=man(trimesh.creation.box([7,12,29],transform=TM([59,0,14.5])))
-    cv=M["chassis"].vertices; cv=cv[cv[:,2]<=12]; ex=np.hypot(cv[:,0]-np.clip(cv[:,0],SX,IX),np.minimum(cv[:,2],0)); wr=max(np.hypot(max(l.bounding_box()[3]-IX,0),0) for l in links)
+    for nm,b in (("strap_side",(-16.5,14.5,33.5,36.5,-5.5,5.5)),("strap_below",(-16.5,1.5,20,34.6,-12.6,-11.3))): # strap hook of the TT motor, 1 mm proud, on either pair of faces
+        x0,x1,y0,y1,z0,z1=b
+        if nm=="strap_side": # steps with the motor: 1 mm beyond the recess behind the gearbox, 1 mm beyond the wall further on
+            parts[nm]=man(trimesh.creation.box(bounds=[[x0,y0,z0],[1.9,y1,z1]]))+man(trimesh.creation.box(bounds=[[1.9,y0,z0],[x1,34.8,z1]]))
+        else: parts[nm]=man(trimesh.creation.box(bounds=[[x0,y0,z0],[x1,y1,z1]]))
+    cv=np.vstack([M["chassis"].vertices,trimesh.sample.sample_surface(M["chassis"],100000,seed=0)[0]]); cv=cv[cv[:,2]<=12]; ex=np.hypot(cv[:,0]-np.clip(cv[:,0],SX,IX),np.minimum(cv[:,2],0)); wr=max(np.hypot(max(l.bounding_box()[3]-IX,0),0) for l in links)
     for nm,q in(("front",cv[:,0]>IX),("rear",cv[:,0]<SX)): print("chassis inside the track outline,",nm,"min mm",round(wr-ex[q].max(),2))
     print("shaft in sprocket mm",round(TIP-37.6,2),"screw in shaft mm",6-WEB,"hub to wall mm",.6)
     print("track top z",round(max(l.bounding_box()[5] for l in links),2),"deck underside z",DECK-DECK_T,"body underside z",DECK)

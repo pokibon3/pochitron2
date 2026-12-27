@@ -209,7 +209,7 @@ python3 tools/card/gcode_preview.py gcodes/pochitron2_card.gcode card.svg
 
 pochitrack は、pochitron2 を載せて走る履帯の台車です。スマートフォンのアプリ [UGOKU Pad](https://ugoku-lab.github.io/ugokupad.html) から操縦します。組立は、別冊「pochitron2 組立マニュアル」の「オプション：pochitrack」を参照してください。
 
-![pochitrack に載せた pochitron2](../../tt_track_13cm/preview.png){width=45%}
+![pochitrack に載せた pochitron2](../../pochitrack/preview.png){width=45%}
 
 **準備**
 

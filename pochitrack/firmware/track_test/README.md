@@ -5,7 +5,7 @@ UGOKU Pad で操縦する。30cm 前進 → 右へ90度回転 を繰り返す走
 
 ## 書き込み
 ```
-cd tt_track_13cm/firmware/track_test
+cd pochitrack/firmware/track_test
 pio run -t upload
 pio device monitor
 ```
