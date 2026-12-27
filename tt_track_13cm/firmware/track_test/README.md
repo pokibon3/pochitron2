@@ -1,6 +1,6 @@
-# 履帯の走行テスト
+# pochitrack のファームウェア(操縦と走行テスト)
 
-30cm 前進 → 右へ90度回転 を繰り返す。M5Stack AtomS3R + Atomic Motion Base、Arduino / PlatformIO。
+UGOKU Pad で操縦する。30cm 前進 → 右へ90度回転 を繰り返す走行テストも入っている。M5Stack AtomS3R + Atomic Motion Base、Arduino / PlatformIO。
 ポートは **M1 = 右、M2 = 左**(pochitron2 の AtomS3 の顔がある側を前として)。
 
 ## 書き込み

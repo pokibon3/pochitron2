@@ -43,12 +43,6 @@ shot(both(tr+wh+mo)+ch,(120,-190,130),"a.png",72)
 shot(both(wh+mo)+tr+ch,(-60,-230,110),"b.png",72)
 shot([(O["1_track_links_24_PRINT_x2"],gray)],(60,-120,140),"c.png",62)
 shot([(T(sp,TM([-40,0,0])),org),(idl,tea),(T(ro,TM([35,0,0])),tea),(T(O["0_test_gauge_x1"],TM([0,-45,0])),gray)],(30,-120,120),"d.png",50)
-am=[(M["atom_motion"],(.95,.75,.2))]
-assy=body("pochitron2_v7_assy",-41); btm=body("BODY_BTM5_BATT",0); btm.vertices[:,:2]*=1.005  # the drawing has the 5 mm plate; 13 mm here
-shot(both(tr+wh+mo)+ch+am+[(assy,(.62,.68,.78)),(btm,(.35,.4,.5))],(170,-150,90),"assembly.png",122,(0,0,82))
-shot(both(wh+mo)+ch+am,(-150,-110,-170),"chassis.png",75)
-pn=[(T(M["pin"],TM([sx*MX,sy*MY,DECK-PIN_IN+.2])),org) for sx in(-1,1) for sy in(-1,1)]
-shot(both(tr+wh+mo)+ch+am+pn,(190,-150,75),"deck.png",72)
 from PIL import Image
 im=Image.new("RGB",(2400,1600))
 for i,k in enumerate("abcd"): im.paste(Image.open(k+".png"),((i%2)*1200,(i//2)*800))

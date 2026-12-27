@@ -1,4 +1,6 @@
-# pochitron2 移動用の履帯オプション(3Dプリント)
+# pochitrack: pochitron2 の履帯の走行機構(オプション、3Dプリント)
+
+名前は 2026-12-27 にユーザーが決定。フォルダ名は tt_track_13cm のまま。
 
 会話は日本語。claude.aiのチャットで設計し、ここへ引き継いだ。
 
@@ -12,6 +14,7 @@
 - build.py: 寸法と全部品のCadQueryモデル。`python build.py` で m.pkl と out/*.step を作る
 - check.py: 干渉、噛み合い、ガタの検証。build.py の後に実行
 - export.py: 印刷向きに並べたSTL、STEP、完成図(sheet.png)を出力。check.py の後に実行
+- pictures.py: README とマニュアルの図(preview / deck / chassis / explode.png)を out/ に描く。組立マニュアルもこの4枚を直接参照する
 - assembly.py: 組立済みの STEP(out/track_assembly.step)を出力。build.py の後に実行
 - stl/ step/: 完成データ(車体以外は引き継ぎ時点のまま)。再生成の出力先は out/
 - README.md: 印刷設定、部品表、組み立て
