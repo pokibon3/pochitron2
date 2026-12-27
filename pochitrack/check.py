@@ -48,7 +48,7 @@ if __name__=="__main__":
     parts["atom"]=man(M["atom_motion"]); parts["btm"]=man(body("BODY_BTM5_BATT",0)); parts["mid"]=man(body("BODY_MID5",-13))
     mir=np.diag([1,-1,1,1.]); both=lambda m:m.copy().apply_transform(mir)
     parts["motorL"]=man(both(M["motor"]))
-    parts["battery"]=man(trimesh.creation.box([99.4,63.5,15],transform=TM([-2.8,0,DECK+7.5])))
+    parts["battery"]=man(trimesh.creation.box([99.4,63.5,15],transform=TM([0,0,DECK+7.5])))
     hd=lambda r,z0,z1,x,y:man(trimesh.creation.cylinder(r,z1-z0,transform=TM([x,y,(z0+z1)/2])))
     P4=[(sx*MX,sy*MY) for sx in(-1,1) for sy in(-1,1)]
     parts["pins"]=sum([man(M["pin"],TM([x,y,DECK-PIN_IN+.2])) for x,y in P4],mf.Manifold())
