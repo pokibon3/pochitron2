@@ -6,7 +6,7 @@ def flip(m): m=m.copy(); m.apply_transform(RM(math.pi,[1,0,0])); return m
 L=drop(M["link"])
 def plate(m,nx,ny,px,py): return drop(trimesh.util.concatenate([m.copy().apply_translation([i*px,j*py,0]) for i in range(nx) for j in range(ny)]))
 sp,idl,ro=[drop(rot(M[k])) for k in("sprocket","idler","roller")]
-O={"0_test_gauge_x1":drop(M["gauge"]),"0_test_links_x3":plate(L,3,1,20,0),"1_track_links_24_PRINT_x2":plate(L,6,4,20,29),"2_sprocket_PRINT_x2":sp,"3_idler_PRINT_x2":idl,"4_roller_PRINT_x4":ro,"5_chassis_PRINT_x1":drop(flip(M["chassis"])),"6_pin_PRINT_x4":drop(M["pin"])}
+O={"0_test_gauge_x1":drop(M["gauge"]),"0_test_links_x3":plate(L,3,1,20,0),"1_track_links_24_PRINT_x2":plate(L,6,4,20,29),"2_sprocket_PRINT_x2":sp,"3_idler_PRINT_x2":idl,"4_roller_PRINT_x4":ro,"5_chassis_PRINT_x1":drop(flip(M["chassis"])),"6_pin_PRINT_x3":drop(M["pin"])}
 os.makedirs("out/stl",exist_ok=True); os.makedirs("out/step",exist_ok=True)
 [os.replace(f,"out/step/"+os.path.basename(f)) for f in __import__("glob").glob("out/*.step")]
 for k,m in O.items(): m.export(f"out/stl/{k}.stl"); print(k,m.is_watertight,m.extents.round(1),round(m.volume/1000,1),"zmin",m.bounds[0][2])

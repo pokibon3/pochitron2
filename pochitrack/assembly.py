@@ -7,7 +7,7 @@ def loc(p,q):
 GRAY,YEL,ORG,TEA,BLK=[cq.Color(*c) for c in((.8,.82,.84),(.95,.75,.2),(.95,.45,.1),(.15,.55,.6),(.23,.25,.28))]
 top=cq.Assembly(name="track_unit")
 b=cq.Assembly(name="Body"); b.add(chassis(),name="chassis",color=GRAY)
-for i,(sx,sy) in enumerate([(-1,-1),(-1,1),(1,-1),(1,1)]): b.add(pin(),name=f"pin{i+1}",loc=cq.Location(cq.Vector(sx*MX,sy*MY,DECK-PIN_IN+.2)),color=ORG)
+for i,(x,y) in enumerate(PINS): b.add(pin(),name=f"pin{i+1}",loc=cq.Location(cq.Vector(x,y,DECK-PIN_IN+.2)),color=ORG)
 top.add(b)
 m=cq.Assembly(name="Atom_Motion"); m.add(atom_motion(),name="motion_base",color=YEL)
 for i,y in enumerate((-8,8)): m.add(lego_pin(y),name=f"lego_pin{i+1}",color=BLK)

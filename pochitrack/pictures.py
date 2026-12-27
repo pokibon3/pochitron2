@@ -38,13 +38,13 @@ belt=[(T(M["link"],place(pts[i],pts[(i+1)%n])),BLK) for i in range(n)]
 spr=T(M["sprocket"],TM([SX,0,0])@RM(math.radians(18),Y)); idl=T(M["idler"],TM([IX,0,0])); rol=[T(M["roller"],TM([x,0,RZ])) for x in RX]
 wh=[(spr,ORG),(idl,TEA)]+[(q,TEA) for q in rol]; mo=[(M["motor"],YEL)]; hw=[(m,STEEL) for g in HW.values() for m in g.values()]
 ch=[(M["chassis"],GRAY)]; am=[(M["atom_motion"],YEL)]+[(mesh(lego_pin(y)),BLK) for y in(-8,8)]
-pn=[(T(M["pin"],TM([sx*MX,sy*MY,DECK-PIN_IN+.2])),ORG) for sx in(-1,1) for sy in(-1,1)]
+pn=[(T(M["pin"],TM([x,y,DECK-PIN_IN+.2])),ORG) for x,y in PINS]
 unit=both(belt+wh+mo+hw)+ch+am+pn
 if __name__=="__main__":
     os.makedirs("out",exist_ok=True)
     assy=body("pochitron2_v7_assy",-41); btm=body("BODY_BTM5_BATT",0); btm.vertices[:,:2]*=1.005
     shot(unit+[(assy,(.62,.68,.78)),(btm,(.35,.4,.5))],(170,-150,90),"out/preview.png",126,(0,0,76),size=(1200,1200))
-    shot(unit,(190,-150,95),"out/deck.png",68,(0,0,4),[("位置決めピン ×4(6_pin)",(MX,-MY,DECK+4.5),60,60),("台(pochitron2 を載せる面)",(0,0,DECK),620,40),("前",(65,0,20),1330,820)])
+    shot(unit,(190,-150,95),"out/deck.png",68,(0,0,4),[("位置決めピン ×3(6_pin)",(MX,-MY,DECK+4.5),60,60),("台(pochitron2 を載せる面)",(0,0,DECK),620,40),("前",(65,0,20),1330,820)])
     shot(both(wh+mo+hw)+ch+am,(-60,-75,-190),"out/chassis.png",78,(0,0,0),[("Atom Motion",(AMX,0,0),60,60),("左のモーター → M2",(SX+30,25,0),60,930),("右のモーター → M1",(SX+30,-25,0),1200,930),("前",(65,0,0),1440,560)])
     # one side, pulled apart along the axles; the wall is the part of the chassis around it
     q=man(M["chassis"]).trim_by_plane((0,1,0),30).trim_by_plane((0,0,-1),-26.5).to_mesh(); wall=trimesh.Trimesh(q.vert_properties[:,:3],q.tri_verts)

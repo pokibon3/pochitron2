@@ -50,9 +50,8 @@ if __name__=="__main__":
     parts["motorL"]=man(both(M["motor"]))
     parts["battery"]=man(trimesh.creation.box([99.4,63.5,15],transform=TM([0,0,DECK+7.5])))
     hd=lambda r,z0,z1,x,y:man(trimesh.creation.cylinder(r,z1-z0,transform=TM([x,y,(z0+z1)/2])))
-    P4=[(sx*MX,sy*MY) for sx in(-1,1) for sy in(-1,1)]
-    parts["pins"]=sum([man(M["pin"],TM([x,y,DECK-PIN_IN+.2])) for x,y in P4],mf.Manifold())
-    parts["body_screw_heads"]=sum([hd(2.75,DECK+5,DECK+8,sx*a,sy*c) for a,c in((60,25),(25,60)) for sx in(-1,1) for sy in(-1,1)],mf.Manifold())
+    parts["pins"]=sum([man(M["pin"],TM([x,y,DECK-PIN_IN+.2])) for x,y in PINS],mf.Manifold())
+    parts["body_screw_heads"]=sum([hd(2.75,DECK+5,DECK+8,sx*a,sy*c) for a,c in((60,25),(25,60)) for sx in(-1,1) for sy in(-1,1) if (sx*a,sy*c)!=(-MX,MY)],hd(2.75,DECK+1,DECK+4,-MX,MY))
     v,f=octa(-30,60).val().tessellate(.03,.15); oc=man(trimesh.Trimesh([p.toTuple() for p in v],f))
     print("outside the octagon mm3: chassis",round((parts["chassis"]-oc).volume(),3),"body plate",round((parts["btm"]-oc).volume(),3))
     # way in from below: 0.5 mm steps downwards, then the motor sideways onto the wall

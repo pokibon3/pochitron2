@@ -72,6 +72,7 @@ OCT=65+65-38.076          # octagon |x|+|y| limit (130 square, C38.076)
 FLOOR=-15.0               # lower edge of the walls; open below, motors and Atom Motion go in from there
 MX,MY=60.0,25.0           # body screw counterbores (+-25,+-60), 6.5 x 8, screw head fills the inner 3
 PIN_D,PIN_H,PIN_IN=6.0,4.5,10.0   # locating pins: diameter, height above the deck, depth in the deck
+PINS=[(-MX,-MY),(MX,-MY),(MX,MY)]   # no pin at the rear left (-MX,MY): the counterbore of the body is only 4 deep there (M3x16)
 # ---- M5 Atomic Motion Base (24 x 72 case, switch end at the rear)
 AMX=-18.0; AMZ=DECK-8; LEGO_D=4.9   # rear end of the case; case back, hangs upside down (Atom facing the ground); LEGO hole for printing
 def cylZ(r,z0,z1,x=0,y=0): return cq.Workplane("XY",origin=(x,y,z0)).circle(r).extrude(z1-z0)
@@ -109,10 +110,9 @@ def chassis(): # printed upside down: the deck lies on the bed
     ends=octa(FLOOR,U+.01).intersect(profile(0)).cut(octa(FLOOR-1,U+1,2.5).intersect(profile(2.9)))
     ends=ends.intersect(box(50,65,-37,37,FZ,U+1).union(box(-65,-50,-37,37,RZ0,U+1)))
     b=b.intersect(profile(0)).union(ends)
-    for sx in(-1,1):
-        for sy in(-1,1):
-            b=b.union(box(*sorted((sx*55,sx*65)),sy*MY-5,sy*MY+5,DECK-PIN_IN-2,U+.01).intersect(profile(0)))
-            b=b.cut(cylZ(PIN_D/2+.15,DECK-PIN_IN,DECK+1,sx*MX,sy*MY))
+    for x,y in PINS:
+        b=b.union(box(*sorted((x-math.copysign(5,x),x+math.copysign(5,x))),y-5,y+5,DECK-PIN_IN-2,U+.01).intersect(profile(0)))
+        b=b.cut(cylZ(PIN_D/2+.15,DECK-PIN_IN,DECK+1,x,y))
     b=b.union(box(AMX+12,AMX+28,-12,12,AMZ,U+.01)).union(box(AMX+61,AMX+71,-12,12,AMZ,U+.01))  # Atom Motion seats
     for y in(-8,8):                                           # LEGO Technic holes, 8 mm deep like a beam
         x=AMX+20; b=b.cut(cylZ(LEGO_D/2,AMZ-1,DECK+1,x,y)).cut(cylZ(3.1,AMZ-1,AMZ+.8,x,y)).cut(cylZ(3.1,DECK-.8,DECK+1,x,y))
