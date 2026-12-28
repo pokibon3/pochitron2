@@ -199,14 +199,14 @@ python3 tools/card/gcode_preview.py gcodes/pochitron2_card.gcode card.svg
 
 ## バッテリーボトムで使う（オプション）
 
-バッテリーボトムは、モバイルバッテリーを本体の下に収める底板（BODY\_BTM5\_BATT）です。コンセントのない場所で使えます。取り付け方は、別冊「pochitron2 組立マニュアル」の「オプション：バッテリーボトム（電池で動かす）」を参照してください。
+バッテリーボトムは、モバイルバッテリーを本体の下に収める底板（BODY\_BTM5\_BATT）です。コンセントのない場所で使えます。本体の高さは標準より 8mm 高くなります。取り付け方は、別冊「pochitron2 組立マニュアル」の「オプション：バッテリーボトム（電池で動かす）」を参照してください。
 
-::: {.photo-row}
-![電池を取り付けた本体（底面）](../img/Daiso_Battery1.jpeg)
+::: {.photo-row .tall}
+![電池を取り付けた本体（底面。上が後ろ）](../img/9_Pochitron_Btm.jpeg)
 
-![後ろ](../img/Daiso_Battery2.jpeg)
+![ケーブルを挿した状態](../img/10_Pochitron2_Btm2.jpeg)
 
-![前面（標準より 8mm 高い）](../img/Daiso_Battery3.jpeg)
+![後ろ](../img/8_Pochitron2_Back2.jpeg)
 :::
 
 **電池を入れる**
@@ -214,7 +214,7 @@ python3 tools/card/gcode_preview.py gcodes/pochitron2_card.gcode card.svg
 1. 電源スイッチを切ります。
 2. 電池の Type-C 端子を後ろ（ケーブルの出口側）に向けます。
 3. 後ろから見て右の辺を長い爪に掛け、左の辺を中央の爪を越えるまで押し込みます。
-4. ケーブルを電池の Type-C に挿し、電源スイッチを入れます。
+4. ケーブルを電池の Type-C に挿し（挿す位置は上の写真のとおり）、電源スイッチを入れます。
 
 **電池を外す・充電する**
 
@@ -232,7 +232,11 @@ python3 tools/card/gcode_preview.py gcodes/pochitron2_card.gcode card.svg
 
 pochitrack は、pochitron2 を載せて走る履帯の台車です。スマートフォンのアプリ [UGOKU Pad](https://ugoku-lab.github.io/ugokupad.html) から操縦します。本体の底板は、バッテリーボトム専用です。組立は、別冊「pochitron2 組立マニュアル」の「オプション：pochitrack」を参照してください。
 
-![pochitrack に載せた pochitron2](../../pochitrack/preview.png){width=45%}
+::: {.photo-row .tall}
+![pochitrack に載せた pochitron2](../img/12_PochiTrack_Side.jpeg)
+
+![前面](../img/11_PochiTrack_Front.jpeg)
+:::
 
 **準備**
 

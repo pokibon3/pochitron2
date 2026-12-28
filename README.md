@@ -18,10 +18,11 @@
 ## オプション：バッテリーボトム（電池で動かす）
 
 <p align="center">
-  <img src="penplotter/img/Daiso_Battery1.jpeg" alt="電池を取り付けた pochitron2 の底面" width="400">
+  <img src="penplotter/img/9_Pochitron_Btm.jpeg" alt="電池を取り付けた pochitron2 の底面" width="280">
+  <img src="penplotter/img/10_Pochitron2_Btm2.jpeg" alt="L 型コネクタの USB-C ケーブルを電池に挿した状態" width="280">
 </p>
 
-**バッテリーボトム**（BODY_BTM5_BATT）は、モバイルバッテリーを本体の下に収める底板です。標準の底板（BODY_BTM5）と付け替えます（写真は改良前の底板です）。
+**バッテリーボトム**（BODY_BTM5_BATT）は、モバイルバッテリーを本体の下に収める底板です。標準の底板（BODY_BTM5）と付け替えます。
 
 - **電池**：HIDISC HDDA-MBPD20W05TABK（5000mAh、PD20W、購入先：ダイソー（DAISO））専用。工具なしで着脱
 - **ケーブル**：両端 Type-C、PD 対応。電池側が L 型コネクタで太さ 5mm までなら、内部に通せる
@@ -33,7 +34,8 @@
 ## オプション：pochitrack（履帯の走行機構）
 
 <p align="center">
-  <img src="pochitrack/full_assembly.png" alt="pochitrack に載せた pochitron2" width="320">
+  <img src="penplotter/img/12_PochiTrack_Side.jpeg" alt="pochitrack に載せた pochitron2" width="280">
+  <img src="penplotter/img/11_PochiTrack_Front.jpeg" alt="pochitrack に載せた pochitron2 の前面" width="280">
 </p>
 
 **pochitrack** は、pochitron2 を載せて走る履帯（クローラー）の台車です。130mm 角の八角形の台に本体を置くだけで載り、スマートフォンのアプリ「UGOKU Pad」から BLE で操縦します。

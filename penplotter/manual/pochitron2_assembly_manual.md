@@ -591,25 +591,27 @@ BASE\_BOTTOM（底板）は、配線を確かめた後に下から M3x12 キャ�
 1. 電源スイッチを切ります。
 2. 電池の Type-C 端子を後ろに向けます。
 3. 電池を下から斜めに入れます。右の辺を長い爪に掛け、左の辺を中央の爪を越えるまで押し込みます。
-4. 逆さにしても電池が落ちないことを確かめ、L 型コネクタを電池の Type-C に挿します。
+4. 逆さにしても電池が落ちないことを確かめ、L 型コネクタを電池の Type-C に挿します（挿す位置は下の写真のとおり）。
 
 外すときは、コネクタを抜き、左の辺（中央の爪の側）から引き出します。
 
-::: {.photo-row}
-![電池を取り付けた状態（底面。左が後ろ）](../img/Daiso_Battery1.jpeg)
+::: {.photo-row .tall}
+![底面（上が後ろ）](../img/9_Pochitron_Btm.jpeg)
 
-![後ろ](../img/Daiso_Battery2.jpeg)
+![ケーブルを挿した状態](../img/10_Pochitron2_Btm2.jpeg)
 
-![前面（標準より 8mm 高い）](../img/Daiso_Battery3.jpeg)
+![後ろ](../img/8_Pochitron2_Back2.jpeg)
 :::
-
-写真は改良前の底板で、ケーブルを外に回しています。今の底板では、L 型コネクタのケーブルを内部に通せます。
 
 ## オプション：pochitrack（履帯の走行機構）
 
 pochitron2 を載せて走る台車です。部品は「パーツリスト：オプション（pochitrack）」にあります。**この節の「左右」は、進む向き（AtomS3R の画面がある側）に向かって見た向き** で、ほかの節とは逆です。
 
-![pochitrack に載せた pochitron2](../../pochitrack/preview.png){width=55%}
+::: {.photo-row .tall}
+![pochitrack に載せた pochitron2](../img/12_PochiTrack_Side.jpeg)
+
+![前面](../img/11_PochiTrack_Front.jpeg)
+:::
 
 **先に試し刷りをする**
 
