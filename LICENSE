@@ -15,6 +15,10 @@ under the same license.
 
 Exceptions:
 
+- pochitrack/firmware/, and the author's own scripts (*.py) in pochitrack/,
+  penplotter/, 3dp/ and archive/ : MIT License (see LICENSE-MIT). The CAD
+  data, STL files, drawings and pictures made with these scripts stay under
+  CC BY-NC-SA 4.0.
 - klipper/ : GNU General Public License v3.0 (see klipper/LICENSE).
 - tools/card/ scripts (*.py, *.c): GNU General Public License v3.0
   (they come from ESP32Klipper, GPLv3; see klipper/LICENSE for the text).

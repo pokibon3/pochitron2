@@ -93,6 +93,7 @@ CAD データは SolidCraft の `.sc` 形式です。印刷部品の STL/3MF は
 | 対象 | ライセンス |
 | --- | --- |
 | 設計データ（CAD、STL/3MF、図、マニュアルなど） | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja)（非営利に限り改変・再配布可。クレジットの表記と、同じライセンスでの公開が条件） |
+| [pochitrack/firmware/](pochitrack/firmware/)、`pochitrack/`・`penplotter/`・`3dp/`・`archive/` の自作スクリプト（`*.py`） | [MIT](LICENSE-MIT)（スクリプトで作った CAD データや図は CC BY-NC-SA 4.0） |
 | [klipper/](klipper/)、[tools/card/](tools/card/) のスクリプト | [GPL-3.0](klipper/LICENSE) |
 | `tools/card/kvg/`（KanjiVG の字形データ）、`tools/card/hershey/`（Hershey フォント） | [CC BY-SA 3.0](http://kanjivg.tagaini.net)、[SIL OFL 1.1](tools/card/hershey/OFL.txt) |
 | `tools/card/land-50m.json`（[world-atlas](https://github.com/topojson/world-atlas) の地図データ） | ISC（元データの Natural Earth はパブリックドメイン） |
