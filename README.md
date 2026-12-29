@@ -41,7 +41,7 @@
 **pochitrack** は、pochitron2 を載せて走る履帯（クローラー）の台車です。130mm 角の八角形の台に本体を置くだけで載り、スマートフォンのアプリ「UGOKU Pad」から BLE で操縦します。
 
 - **駆動**：TT モーター 2 個で左右の履帯を別々に駆動。車体・車輪・履帯は3Dプリント
-- **制御**：AtomS3R ＋ M5Stack Atomic Motion Base（本体とは別。電源も独立）
+- **制御**：AtomS3 Lite または AtomS3R ＋ M5Stack Atomic Motion Base（本体とは別。電源も独立）
 - **条件**：本体の底板はバッテリーボトム（BODY_BTM5_BATT）専用
 
 本体と pochitrack を合わせた全体の組立図は [pochitron2_pochitrack.sc](pochitron2_pochitrack.sc)（SolidCraft）です。作り方は[組立マニュアル](penplotter/manual/pochitron2_assembly_manual.pdf)の「オプション：pochitrack」、設計データと印刷設定は [pochitrack/](pochitrack/)、部品表は [track_bom.xlsx](pochitrack/track_bom.xlsx)、ファームウェアは [firmware/track_test/](pochitrack/firmware/track_test/) にあります。

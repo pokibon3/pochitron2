@@ -25,7 +25,7 @@ pochitron2(130mm 角の8角形)を上に載せて走らせる台車。上面が�
 
 - TTモーター(両軸・黄色) x2
 - M3x25 なべ/キャップねじ x8(モーター4、転輪4)
-- M5Stack Atomic Motion Base x1、AtomS3R x1(pochitron2 本体のものとは別)
+- M5Stack Atomic Motion Base x1、AtomS3 Lite または AtomS3R x1(どちらでもよい。pochitron2 本体のものとは別)
 - レゴ テクニックのピン(2ポッチ長、摩擦あり) x2(Atom Motion の固定)
 - モーター配線 2組(Atom Motion 側は 2.54mm ピッチ 2ピン)
 - M3x30 x2(前輪)
@@ -64,7 +64,7 @@ AtomS3 の顔を前にして、底板のザグリをピン3本に合わせて置
 **固定していないので、持ち運ぶときは必ず本体を持つ。段差や急な坂は走らせない。**
 
 ## 操縦とファームウェア
-[firmware/track_test](firmware/track_test/README.md)(AtomS3R、PlatformIO)。スマートフォンのアプリ UGOKU Pad から操縦する。30cm 前進と右90度回転を繰り返す走行テストも入っている。
+[firmware/track_test](firmware/track_test/README.md)(AtomS3 Lite / AtomS3R 共通、PlatformIO)。スマートフォンのアプリ UGOKU Pad から操縦する。ボタンを押すと、30cm 前進と右90度回転を12回繰り返すデモも走る。
 モーターは M1 = 右、M2 = 左につなぐ(進む向きに向かって)。
 
 本体と合わせた全体の組立図は [../pochitron2_pochitrack.sc](../pochitron2_pochitrack.sc)(SolidCraft)。
