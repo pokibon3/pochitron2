@@ -105,6 +105,16 @@ WiFi は、Mainsail・iPad からの印刷と、印刷キーの登録変更に�
 
 アクセスポイントは、本体が WiFi に接続すると約 1 分で閉じます。接続後も使う場合は、`http://<IP アドレス>/wifi` のページで「Keep this access point open」を押してください。
 
+### リモコンを接続する
+
+タッチ画面のリモコン（[ESP32KlipperRemocon](https://github.com/pokibon3/ESP32KlipperRemocon)）は、本体のアクセスポイントに接続して使います。
+
+1. `http://<IP アドレス>/wifi` を開き、「Keep this access point open」を押します。
+2. 同じページを開き直し、「AP 名前 / pass パスワード」を確認します。
+3. リモコンの「System」→「WiFi」で、その名前を選んでパスワードを入力します。設定は保存されます。
+
+一覧に名前が出ないときは、本体のアクセスポイントが閉じています。手順 1 を確認してください。M5StickS3 のリモコンは接続先の名前が `pochitron2` に固定されているため、この方法では接続できません。
+
 > **初回用のファーム（full.bin）を書き込んだり、本体の中身を消去したりすると、アクセスポイントのパスワードが変わります。** 名前は同じなので、スマートフォンは古いパスワードで接続しようとして失敗します。スマートフォンの WiFi 設定でその名前を一度削除し、新しいパスワードで接続し直してください。リモコンなど、ほかの機器も同じです。更新用のファーム（app.bin）の書き込みと「WiFi 設定のリセット」では変わりません。
 
 ## 印刷
@@ -129,20 +139,22 @@ WiFi は、Mainsail・iPad からの印刷と、印刷キーの登録変更に�
 
 | 印刷キー | 位置 | 初期設定のファイル | 内容 |
 | --- | --- | --- | --- |
-| 印刷キー 1 | 後ろ | `akbrobot_card.gcode` | 秋葉原ロボット部の名刺 |
-| 印刷キー 2 | 前（AtomS3R 側） | `square.gcode` | 40mm の正方形と対角線（試し印刷） |
+| 印刷キー 1 | 後ろ | `card_opt.gcode` | 作者（@pokibon）の名刺 |
+| 印刷キー 2 | 前（AtomS3R 側） | `pochitron2_card.gcode` | pochitron2 の紹介カード |
+
+これは ESP32Klipper v1.2.0 からの初期設定です。v1.1.1 では、印刷キー 1 が `akbrobot_card.gcode`（秋葉原ロボット部の名刺）、印刷キー 2 が `square.gcode`（40mm の正方形と対角線）です。この 2 つは v1.2.0 でも本体に入っています。
 
 別の図柄に変えるときは、ファイルを本体にアップロードしてから、printer.cfg の登録を書き換えます。本体にすでにあるファイルに変えるときは、手順 3 からで構いません。
 
-1. 登録したい G-code ファイルを用意します（例：pochitron2 リポジトリの `gcodes/` にある pochitron2 の名刺 `card_opt.gcode`）。
+1. 登録したい G-code ファイルを用意します（例：pochitron2 リポジトリの `gcodes/` にある `newyear_card.gcode`）。
 2. Mainsail を開き、G-code のファイル一覧にアップロードします。
 3. Mainsail の「Machine」画面で `printer.cfg` を開きます。
 4. `[gcode_macro _BUTTON]` の `variable_g7_file`（印刷キー 1）と `variable_g8_file`（印刷キー 2）を、登録したいファイル名に書き換えます。
 
    ```
    [gcode_macro _BUTTON]
-   variable_g7_file: "card_opt.gcode"
-   variable_g8_file: "square.gcode"
+   variable_g7_file: "newyear_card.gcode"
+   variable_g8_file: "pochitron2_card.gcode"
    ```
 
 5. 「SAVE & RESTART」で保存して再起動します。待機画面の下段で、登録が変わったことを確認します。

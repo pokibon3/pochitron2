@@ -485,12 +485,12 @@ ESP32Klipper の [Releases（skr-pico-klipper-29d4ec2）](https://github.com/pok
 
 **AtomS3R（ESP32Klipper）**
 
-1. ESP32Klipper の [Releases（v1.1.1）](https://github.com/pokibon3/ESP32Klipper/releases/tag/v1.1.1) の「Assets」から、どちらかを「ダウンロード」フォルダに保存します。
+1. ESP32Klipper の [Releases（v1.2.0）](https://github.com/pokibon3/ESP32Klipper/releases/tag/v1.2.0) の「Assets」から、どちらかを「ダウンロード」フォルダに保存します。
 
    | ファイル | 用途 |
    | --- | --- |
-   | `esp32klipper-v1.1.1-atoms3r-full.bin` | **初回用**。ファーム、Mainsail、printer.cfg、G-code の例を全部含む。**本体の WiFi 設定とファイルは消える** |
-   | `esp32klipper-v1.1.1-atoms3r-app.bin` | **更新用**。ファームだけ。本体の設定とファイルは残る |
+   | `esp32klipper-v1.2.0-atoms3r-full.bin` | **初回用**。ファーム、Mainsail、printer.cfg、G-code の例を全部含む。**本体の WiFi 設定とファイルは消える** |
+   | `esp32klipper-v1.2.0-atoms3r-app.bin` | **更新用**。ファームだけ。本体の設定とファイルは残る |
 
 2. 書き込みツールの esptool を入れます（最初の 1 回だけ）。
 
@@ -520,9 +520,9 @@ ESP32Klipper の [Releases（skr-pico-klipper-29d4ec2）](https://github.com/pok
    ```sh
    cd ~/Downloads
    # 初回
-   ~/esptool/bin/python -m esptool --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x0 esp32klipper-v1.1.1-atoms3r-full.bin
+   ~/esptool/bin/python -m esptool --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x0 esp32klipper-v1.2.0-atoms3r-full.bin
    # 更新
-   ~/esptool/bin/python -m esptool --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x10000 esp32klipper-v1.1.1-atoms3r-app.bin
+   ~/esptool/bin/python -m esptool --chip esp32s3 -p /dev/cu.usbmodemXXXX write_flash 0x10000 esp32klipper-v1.2.0-atoms3r-app.bin
    ```
 
    **Windows**
@@ -530,9 +530,9 @@ ESP32Klipper の [Releases（skr-pico-klipper-29d4ec2）](https://github.com/pok
    ```powershell
    cd ~\Downloads
    # 初回
-   py -m esptool --chip esp32s3 -p COM3 write_flash 0x0 esp32klipper-v1.1.1-atoms3r-full.bin
+   py -m esptool --chip esp32s3 -p COM3 write_flash 0x0 esp32klipper-v1.2.0-atoms3r-full.bin
    # 更新
-   py -m esptool --chip esp32s3 -p COM3 write_flash 0x10000 esp32klipper-v1.1.1-atoms3r-app.bin
+   py -m esptool --chip esp32s3 -p COM3 write_flash 0x10000 esp32klipper-v1.2.0-atoms3r-app.bin
    ```
 
    初回用と更新用では、書き込む位置（`0x0` と `0x10000`）が違います。`Hash of data verified.` と出れば成功です。
@@ -541,7 +541,7 @@ ESP32Klipper の [Releases（skr-pico-klipper-29d4ec2）](https://github.com/pok
 - **画面が変わらないとき**：書き込みの後、リセットボタンを 1 回押します。
 - **WiFi**：初回は、書き込んだ後に画面に出る QR コードをスマホで読み、設定ページで WiFi を選んでパスワードを入れます。初回用を書き込み直すと、本体のアクセスポイントのパスワードも変わります。前に接続したスマホでは、WiFi 設定でその名前を一度削除してから接続し直します（取扱説明書の「本体のアクセスポイントに接続する」）。
 - **printer.cfg**：入っているのは ESP32Klipper の `config/atoms3r_printer.cfg` です。動かす前に、可動範囲、`rotation_distance`、モーター電流などを自分の機械に合わせて直します（Mainsail から編集できます）。
-- **印刷キーで印刷するファイル**：印刷キー 1・2 で印刷するファイルは、printer.cfg の `[gcode_macro _BUTTON]` で決めます。初期設定は印刷キー 1 が `akbrobot_card.gcode`、印刷キー 2 が `square.gcode` で、どちらも初回用のファイルに入っています。登録の変え方は、取扱説明書の「印刷キーの登録変更」にあります。
+- **印刷キーで印刷するファイル**：印刷キー 1・2 で印刷するファイルは、printer.cfg の `[gcode_macro _BUTTON]` で決めます。初期設定は印刷キー 1 が `card_opt.gcode`、印刷キー 2 が `pochitron2_card.gcode`（v1.1.1 では `akbrobot_card.gcode` と `square.gcode`）で、どちらも初回用のファイルに入っています。登録の変え方は、取扱説明書の「印刷キーの登録変更」にあります。
 
 ## 手順 11：BASE\_BOTTOM を付けて仕上げる
 
